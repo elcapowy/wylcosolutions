@@ -158,6 +158,10 @@
       "destination": "/preorder.html"
     },
     {
+      "source": "/guide",
+      "destination": "/guide.html"
+    },
+    {
       "source": "/calculator",
       "destination": "/calculator.html"
     },

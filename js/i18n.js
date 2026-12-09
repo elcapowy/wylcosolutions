@@ -3,8 +3,8 @@ window.LANG = 'en';
 
 window.T = {
   en: {
-    topBar: '🚀 K11 2026 US Launch — Pre-order now and get 20% off your first bulk purchase.',
-    topBarLink: 'Claim Discount',
+    topBar: '🚀 K11 2026 US Launch — Order cases or Starter packs. Ships from Miami.',
+    topBarLink: 'Order now',
     nav: { home:'Home', products:'Products', how:'How It Works', distributors:'Distributors', docs:'SDS Docs', contact:'Contact', cta:'Get a Quote' },
     hero: {
       eyebrow: 'Official K11 Distributor · Miami, FL',
@@ -130,8 +130,8 @@ window.T = {
     }
   },
   es: {
-    topBar: '🚀 Lanzamiento K11 USA 2026 — Pre-ordena ahora y obtén 20% de descuento en tu primera compra.',
-    topBarLink: 'Reclamar Descuento',
+    topBar: '🚀 Lanzamiento K11 USA 2026 — Pedí cajas o paquetes Starter. Despacho desde Miami.',
+    topBarLink: 'Pedir ahora',
     nav: { home:'Inicio', products:'Productos', how:'Cómo Funciona', distributors:'Distribuidores', docs:'Documentos SDS', contact:'Contacto', cta:'Obtener Cotización' },
     hero: {
       eyebrow: 'Distribuidor Oficial K11 · Miami, FL',

@@ -1,4 +1,5 @@
-// Cron diario: recordatorios de facturas (día 3 y 7), backup por mail, alerta de reposición (semanal), aviso de recompra a clientes.
+// Cron diario: recordatorios de facturas (día 3 y 7), backup por mail, alerta de reposición (semanal), aviso de recompra a clientes,
+// carga en Buffer de los posts de redes que entran en la ventana de días.
 const T = require('../tienda');
 const X = require('../extras');
 const M = require('../mejoras');
@@ -21,5 +22,6 @@ module.exports = async (req, res) => {
   try { extra.reposicion = simular ? (await M.reorden(await T.leerTienda(), ps)).rows.filter(r => r.alerta).map(r => r.p.sku) : await M.alertaReorden(await T.leerTienda(), ps); } catch (e) { extra.reposicion = 'error: ' + e.message; }
   try { extra.recompra = await M.recompra(ps, simular); } catch (e) { extra.recompra = 'error: ' + e.message; }
   try { extra.muestras = await require('../muestras').diario(simular); } catch (e) { extra.muestras = 'error: ' + e.message; }
+  try { extra.redes = await require('../social').empujarPendientes(simular); } catch (e) { extra.redes = 'error: ' + e.message; }
   res.json({ ok: true, simular, recordatorios: out, ...extra });
 };

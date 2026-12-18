@@ -1,9 +1,8 @@
-// Redes sociales por MES: campañas (gira Florida) + rotación. Publica vía Upload-Post (upload-post.com).
+// Redes sociales por MES: campañas (gira Florida) + rotación. Publica vía Zernio (IG/FB) y Buffer (LinkedIn/Google Business), ver api/_lib/publicar.js.
 const { redis } = require('./core');
+const PUB = require('./publicar');
 const SITE = 'https://wylcosolutions.com';
-const KEY = process.env.UPLOADPOST_API_KEY || '';
-const UP_USER = process.env.UPLOADPOST_USER || 'wylco';
-const UP_NET = { instagram: 'instagram', facebook: 'facebook', linkedin: 'linkedin', gmb: 'google_business' };
+const KEY = PUB.hayClave() ? '1' : ''; // hay al menos un proveedor con clave
 const IMG_NETS = ['instagram', 'facebook', 'linkedin', 'gmb'];
 const NETS = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', gmb: 'Google Business', tiktok: 'TikTok', youtube: 'YouTube Shorts' };
 // Decir "exclusivo/único" SOLO con contrato de exclusividad firmado (ver CLAUDE.md)
@@ -96,34 +95,7 @@ function meses() { const s = new Set([ymOf(), ymOf(new Date(), 1), ymOf(new Date
 async function mes(ym) { const [x] = await redis([['HGET', 'k11:socialm', ym]]); if (x) { const m = JSON.parse(x); if (m.estado !== 'borrador' || m.ver === PLAN_VER) return m; const c0 = CAMPAIGNS[ym], n = { ym, name: c0 ? c0.name : 'Rotación', draft: !!(c0 && c0.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER }; await guardar(n); return n; }  const c = CAMPAIGNS[ym]; return { ym, name: c ? c.name : 'Rotación', draft: !!(c && c.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER }; }
 const guardar = m => redis([['HSET', 'k11:socialm', m.ym, JSON.stringify(m)]]);
 
-async function up(path, method, form) {
-  if (!KEY) throw new Error('Falta UPLOADPOST_API_KEY en Vercel');
-  const r = await fetch('https://api.upload-post.com/api/' + path, { method, headers: { Authorization: 'Apikey ' + KEY }, body: form });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.success === false) throw new Error(j.error || j.message || ('Upload-Post ' + r.status));
-  return j;
-}
-async function conectadas() {
-  if (!KEY) return null;
-  try {
-    const j = await up('uploadposts/users', 'GET'), ps = j.profiles || j.users || [];
-    const p = ps.find(x => x.username === UP_USER) || ps[0]; if (!p) return [];
-    const sa = p.social_accounts || {};
-    return Object.keys(UP_NET).filter(k => sa[UP_NET[k]] && (typeof sa[UP_NET[k]] !== 'object' || Object.keys(sa[UP_NET[k]]).length));
-  } catch { return null; }
-}
-async function programar(p, text, nets) {
-  const f = new FormData();
-  f.append('user', UP_USER);
-  for (const n of nets || p.nets) f.append('platform[]', UP_NET[n]);
-  for (const u of (p.imgs || [p.img.split('?')[0]])) f.append('photos[]', u);
-  f.append('title', text);
-  f.append('scheduled_date', p.at);
-  f.append('external_id', 'k11-' + p.day + '-' + p.id);
-  if (process.env.UPLOADPOST_FB_PAGE) f.append('facebook_page_id', process.env.UPLOADPOST_FB_PAGE);
-  if (process.env.UPLOADPOST_LI_PAGE) f.append('target_linkedin_page_id', process.env.UPLOADPOST_LI_PAGE);
-  return up('upload_photos', 'POST', f);
-}
+const conectadas = () => PUB.conectadas(IMG_NETS);
 
 // Cuentas aliadas: solo las marcadas "ok" (aceptaron) se mencionan en cada post
 const ALIADOS_INI = [
@@ -141,27 +113,56 @@ async function guardarAliados(txt) {
 }
 const menciones = list => list.filter(a => a.estado === 'ok' && /^@[\w.]+$/.test(a.h)).slice(0, 5).map(a => a.h).join(' ');
 
+// Programa un post en sus redes. Devuelve el estado que queda en p (programado / error) con aviso de lo que faltó.
+async function programarPost(p, text, nets, ctx, now) {
+  const r = await PUB.programar(p, text, nets, ctx, now);
+  p.jobs = r.jobs;
+  if (r.pend.length) { p.pend = r.pend; p.final = text; } else { delete p.pend; delete p.final; }
+  const algo = Object.keys(r.jobs).length || r.pend.length;
+  p.estado = algo ? 'programado' : 'error';
+  const avisos = r.err.map(e => { const [n, ...m] = e.split(': '); return (NETS[n] || n) + ': ' + m.join(': '); });
+  if (avisos.length) p.err = avisos.join(' · '); else delete p.err;
+  if (r.pend.length) p.nota = r.pend.map(n => NETS[n]).join(' y ') + ': se carga en Buffer ' + Math.round(PUB.VENTANA() / 864e5) + ' días antes'; else delete p.nota;
+}
 async function aprobarMes(ym) {
   const m = await mes(ym); if (m.estado === 'aprobado') return m;
-  const now = Date.now(), men = menciones(await aliados()), con = await conectadas(); // redes realmente conectadas en Upload-Post
+  const now = Date.now(), men = menciones(await aliados());
+  const ctx = await PUB.contexto(IMG_NETS); // cuentas conectadas de cada proveedor, leídas una vez
   for (const p of m.posts) {
     if (p.off) { p.estado = 'omitido'; continue; }
     if (Date.parse(p.at) < now + 10 * 60e3) { p.estado = 'vencido'; continue; }
-    try {
-      // Solo publica en redes conectadas; si falta alguna (ej. Facebook) sigue con las demás y lo avisa.
-      const ok = con ? p.nets.filter(n => con.includes(n)) : p.nets, falta = p.nets.filter(n => !ok.includes(n));
-      if (!ok.length) throw new Error('Ninguna red conectada en Upload-Post (' + p.nets.map(n => NETS[n]).join(', ') + ')');
-      const j = await programar(p, men && !p.text.includes(men) ? p.text + '\n\n' + men : p.text, ok);
-      p.job = j.job_id; p.estado = 'programado'; p.err = falta.length ? 'Sin conectar en Upload-Post: ' + falta.map(n => NETS[n]).join(', ') : undefined; if (!p.err) delete p.err;
-    }
+    // Si falta alguna red sigue con las demás y lo avisa en el post.
+    try { await programarPost(p, men && !p.text.includes(men) ? p.text + '\n\n' + men : p.text, p.nets, ctx, now); }
     catch (e) { p.estado = 'error'; p.err = String(e.message || e); }
   }
   m.estado = 'aprobado'; m.aprobado = new Date().toISOString(); await guardar(m); return m;
 }
 async function cancelarMes(ym) {
   const m = await mes(ym);
-  for (const p of m.posts) { if (p.job && p.estado === 'programado') { try { await up('uploadposts/schedule/' + p.job, 'DELETE'); } catch {} } if (p.estado !== 'publicado') { delete p.estado; delete p.job; } }
+  for (const p of m.posts) { if (p.estado === 'programado') await PUB.cancelar(p); if (p.estado !== 'publicado') { delete p.estado; delete p.job; delete p.jobs; delete p.pend; delete p.final; delete p.nota; } }
   m.estado = 'borrador'; await guardar(m); return m;
+}
+// Cron diario (api/_lib/fn/tareas.js): carga en Buffer los posts aprobados que entraron en la ventana de días.
+async function empujarPendientes(simular) {
+  const now = Date.now(), out = [];
+  for (const ym of meses()) {
+    const m = await mes(ym); if (m.estado !== 'aprobado') continue;
+    const ps = m.posts.filter(p => p.pend && p.pend.length && Date.parse(p.at) - now <= PUB.VENTANA());
+    if (!ps.length) continue;
+    const ctx = simular ? null : await PUB.contexto(IMG_NETS);
+    for (const p of ps) {
+      out.push(p.day + ' ' + p.pend.join('+'));
+      if (simular) continue;
+      if (Date.parse(p.at) < now + 10 * 60e3) { p.err = [p.err, p.pend.map(n => NETS[n]).join(' y ') + ': no se llegó a cargar a tiempo'].filter(Boolean).join(' · '); delete p.pend; delete p.final; delete p.nota; continue; }
+      const prev = p.jobs || {}, pend = p.pend, r = await PUB.programar({ ...p, jobs: prev }, p.final || p.text, pend, ctx, now);
+      p.jobs = r.jobs;
+      const fallas = r.err.map(e => { const [n, ...x] = e.split(': '); return (NETS[n] || n) + ': ' + x.join(': '); });
+      if (fallas.length) p.err = [p.err, ...fallas].filter(Boolean).join(' · ');
+      if (r.pend.length) p.pend = r.pend; else { delete p.pend; delete p.final; delete p.nota; }
+    }
+    if (!simular) await guardar(m);
+  }
+  return out;
 }
 async function editarPost(ym, i, text, nets, off) {
   const m = await mes(ym), p = m.posts[i]; if (!p) throw new Error('Post no encontrado');
@@ -172,4 +173,4 @@ async function editarPost(ym, i, text, nets, off) {
 }
 async function regenerarMes(ym) { const c = CAMPAIGNS[ym]; const m = { ym, name: c ? c.name : 'Rotación', draft: !!(c && c.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER }; await guardar(m); return m; }
 
-module.exports = { aliados, guardarAliados, menciones, KEY, NETS, IMG_NETS, SELLER, CAMPAIGNS, meses, mes, plan, aprobarMes, cancelarMes, editarPost, regenerarMes, conectadas };
+module.exports = { aliados, guardarAliados, menciones, KEY, NETS, IMG_NETS, SELLER, CAMPAIGNS, meses, mes, plan, aprobarMes, cancelarMes, editarPost, regenerarMes, conectadas, empujarPendientes, proveedores: () => PUB.resumen(IMG_NETS) };

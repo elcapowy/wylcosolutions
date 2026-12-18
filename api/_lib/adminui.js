@@ -239,7 +239,7 @@ ${G('Campaña de mails', [['/api/panel?k=' + K, 'Panel de envíos', 'ver, dar de
 ${G('Tienda pública', [['/order', 'Página de compra', 'EN', 1], ['/es/order', 'Página de compra', 'ES', 1], ['/api/stock', 'Stock en vivo (JSON)', '', 1], ['/catalog.json', 'Catálogo para IA', '', 1], ['/llms.txt', 'llms.txt', '', 1]])}
 ${G('Sitio web', [['/', 'Inicio', '', 1], ['/products', 'Productos', '', 1], ['/docs', 'Hojas de seguridad (SDS)', '', 1], ['/distributors', 'Distribuidores', '', 1], ['/es', 'Versión español', '', 1], ['/sitemap.xml', 'Sitemap', '', 1]])}
 ${G('Materiales (con contraseña)', [['/k11', 'Todos los materiales', '', 1], ['/k11/precios', 'Lista de precios', '', 1], ['/k11/ficha', 'Ficha técnica', '', 1], ['/k11/flyer', 'Flyer distribuidores', '', 1], ['/k11/kit', 'Kit de impresión', '', 1], ['/k11/margenes', 'Márgenes', '', 1], ['/k11/carta', 'Carta de presentación', '', 1], ['/k11/formulario', 'Formulario', '', 1], ['/k11/tarjeta', 'Tarjeta personal', '', 1]])}
-${G('Redes sociales', [['/admin?v=redes', 'Calendario mensual', 'aprobar mes'], ['https://app.upload-post.com/manage-users', 'Upload-Post · cuentas', '↗', 1], ['https://business.facebook.com', 'Meta Business Suite', '↗', 1], ['https://www.linkedin.com', 'LinkedIn', '↗', 1], ['https://business.google.com', 'Google Business', '↗', 1]])}
+${G('Redes sociales', [['/admin?v=redes', 'Calendario mensual', 'aprobar mes'], ['https://zernio.com', 'Zernio · Instagram y Facebook', '↗', 1], ['https://publish.buffer.com', 'Buffer · LinkedIn y Google Business', '↗', 1], ['https://business.facebook.com', 'Meta Business Suite', '↗', 1], ['https://www.linkedin.com', 'LinkedIn', '↗', 1], ['https://business.google.com', 'Google Business', '↗', 1]])}
 ${G('Servicios', [[dash, 'Stripe · panel', '↗', 1], [dash + '/payments', 'Stripe · pagos', '↗', 1], [dash + '/invoices', 'Stripe · facturas', '↗', 1], [dash + '/webhooks', 'Stripe · webhooks', '↗', 1], ['https://vercel.com/dashboard', 'Vercel · deploys y variables', '↗', 1], ['https://console.upstash.com', 'Upstash · base de datos', '↗', 1], ['https://analytics.google.com', 'Google Analytics', '↗', 1], ['https://github.com', 'GitHub · repo wylco-site', '↗', 1]])}
 </div>
 <div class="card tw"><div style="padding:16px 16px 0;display:flex;justify-content:space-between;align-items:center"><h2>Últimas ventas</h2><a href="/admin?v=ventas&f=todas">Ver todas →</a></div>${rec ? `<table><tbody>${rec}</tbody></table>` : empty('Todavía no hay ventas.')}</div>`;
@@ -249,14 +249,15 @@ ${G('Servicios', [[dash, 'Stripe · panel', '↗', 1], [dash + '/payments', 'Str
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const TIPO = { tip: 'Tip mostrador', case: 'Caso de campo', promo: 'Distribuidores', tour: 'Gira' };
 const MES = ym => new Date(ym + '-15T12:00:00Z').toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-function redes({ m, meses, conn, hasKey, NETS, IMG_NETS, seller, aliados = [] }) {
+function redes({ m, meses, conn, hasKey, provs = [], NETS, IMG_NETS, seller, aliados = [] }) {
   const st = !hasKey ? `<div class="steps-c"><h2>Conectar las redes (una sola vez)</h2><ol>
 <li>Crear las cuentas de la marca: Instagram (profesional), página de Facebook, página de empresa en LinkedIn y Google Business Profile.</li>
-<li>En <a href="https://app.upload-post.com/manage-users" target="_blank" rel="noopener">Upload-Post → Manage Users</a> crear el perfil <b>wylco</b> y conectar ahí las 4 redes.</li>
-<li>En Vercel cargar <b>UPLOADPOST_API_KEY</b> (API Keys de Upload-Post) y, si el perfil no se llama wylco, <b>UPLOADPOST_USER</b>. Opcional: <b>UPLOADPOST_FB_PAGE</b> (ID página Facebook) y <b>UPLOADPOST_LI_PAGE</b> (ID página LinkedIn). Redeploy.</li>
+<li>En <a href="https://zernio.com" target="_blank" rel="noopener">Zernio</a> (gratis hasta 2 cuentas) conectar Instagram y Facebook.</li>
+<li>En <a href="https://publish.buffer.com" target="_blank" rel="noopener">Buffer</a> (gratis hasta 3 canales) conectar la página de LinkedIn y Google Business.</li>
+<li>En Vercel cargar <b>ZERNIO_API_KEY</b> y <b>BUFFER_API_KEY</b> (la API key de cada una, en su configuración). Redeploy.</li>
 <li>Volver acá, revisar el mes y tocar <b>Aprobar mes</b>: todo queda programado.</li></ol>
 <p class="mut" style="margin:10px 0 0;font-size:13px">Mientras tanto podés publicar a mano: descargá la imagen y copiá el texto.</p></div>`
-    : `<div class="mode"><span><span class="dot ok"></span>Upload-Post <b>conectado</b></span>${conn ? IMG_NETS.map(n => `<span><span class="dot ${conn.includes(n) ? 'ok' : 'no'}"></span>${NETS[n]}</span>`).join('') : '<span class="no">No se pudo leer las cuentas</span>'}</div>`;
+    : `<div class="mode">${conn ? IMG_NETS.map(n => { const pv = provs.find(x => x.net === n); return `<span><span class="dot ${conn.includes(n) ? 'ok' : 'no'}"></span>${NETS[n]}${pv ? ` <small class="mut">${esc(pv.nombre)}</small>` : ''}</span>`; }).join('') : '<span class="no">No se pudo leer las cuentas de Zernio ni de Buffer</span>'}</div>`;
   const ok = m.estado === 'aprobado', act = m.posts.filter(p => !p.off).length;
   const tabs = `<div class="chips">${meses.map(y => `<a href="/admin?v=redes&m=${y}" class="${y === m.ym ? 'on' : ''}">${MES(y)}</a>`).join('')}</div>`;
   const head = `<div class="whd"><div><h2 style="margin:0;text-transform:capitalize">${MES(m.ym)} · ${esc(m.name)}</h2><small class="mut">${act} posts · lun/mié/vie 10:00 Miami · ${ok ? 'Aprobado ' + fecha(m.aprobado) : 'Borrador'}${m.draft ? ' · <b class="no">fechas a confirmar</b>' : ''}</small></div><div class="acts">
@@ -264,7 +265,7 @@ ${ok ? btn('socm_cancel', { ym: m.ym }, 'Cancelar aprobación', 'danger', '¿Can
   const cards = m.posts.map((p, i) => { const d = new Date(p.day + 'T12:00:00Z');
     return `<div class="sp"${p.off ? ' style="opacity:.45"' : ''}><a href="${p.imgPath.split('?')[0]}?v=4" download target="_blank"><img src="${p.imgPath.split('?')[0]}?v=4" alt="" loading="lazy"></a><div class="bd">
 <div class="when"><span>${DIAS[d.getUTCDay()]} ${d.getUTCDate()} · 10:00</span>${p.estado ? tag(p.estado) : `<span class="tag${p.type === 'tour' ? ' t-nuevo' : ''}">${TIPO[p.type] || p.type}</span>`}</div>
-${p.err ? `<small class="no">${esc(p.err)}</small>` : ''}
+${p.err ? `<small class="no">${esc(p.err)}</small>` : ''}${p.nota ? `<small class="mut">${esc(p.nota)}</small>` : ''}
 <form method="post" style="display:grid;gap:10px">${H('socm_edit', { ym: m.ym, i })}<textarea name="text"${ok ? ' readonly' : ''}>${esc(p.text)}</textarea>
 <div class="nets">${IMG_NETS.map(n => `<label><input type="checkbox" name="net_${n}" value="1"${p.nets.includes(n) ? ' checked' : ''}${ok ? ' disabled' : ''}>${NETS[n]}</label>`).join('')}<label><input type="checkbox" name="off" value="1"${p.off ? ' checked' : ''}${ok ? ' disabled' : ''}>No publicar</label></div>
 <div class="acts">${ok ? '' : '<button class="sec">Guardar</button>'}<a class="btn sec" href="${p.imgPath.split('?')[0]}?v=4" download>Imagen</a><button type="button" class="sec" onclick="navigator.clipboard.writeText(this.form.text.value);this.textContent='Copiado ✓'">Copiar texto</button></div></form></div></div>`; }).join('');

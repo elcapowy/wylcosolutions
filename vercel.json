@@ -130,6 +130,10 @@
       "destination": "/social/:f"
     },
     {
+      "source": "/assets/social/:d/:f",
+      "destination": "/social/:d/:f"
+    },
+    {
       "source": "/es/:dir(assets|css|js|components|pages)/:path*",
       "destination": "/:dir/:path*"
     },

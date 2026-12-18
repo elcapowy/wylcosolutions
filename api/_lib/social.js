@@ -26,6 +26,11 @@ const BANK = {
   promo4: { type: 'promo', en: 'Resellers: send your resale certificate and we invoice K11 without sales tax.', es: 'Revendedores: manden su certificado de reventa y facturamos K11 sin sales tax.' },
   car1: { type: 'carousel', n: 8, en: 'How much K11 TapaFugas does the job need? One 10 ml syringe per 36,000 BTU. Dosing table by system size in 8 slides, and a calculator on our site so your techs skip the math.', es: '¿Cuánto K11 TapaFugas necesita el trabajo? Una jeringa de 10 ml cada 36,000 BTU. Tabla de dosis por tamaño de equipo en 8 slides, y una calculadora en nuestro sitio para que tus técnicos no hagan cuentas.', link: '/calculator' },
   car2: { type: 'carousel', n: 8, en: 'Seal it. Check it. Same visit. K11 TapaFugas 2-in-1 in 5 steps: it seals micro-leaks and marks them with a UV tracer in one injection.', es: 'Sella. Verifica. En la misma visita. K11 TapaFugas 2 en 1 en 5 pasos: sella micro-fugas y las marca con trazador UV en una sola inyección.' },
+  ahr1: { type: 'promo', en: 'Next week we are visiting the AHR Expo in Chicago, January 25-27. Distributors and supply houses: want to talk K11? Message us and we will set up a time.', es: 'La semana que viene visitamos la AHR Expo en Chicago, del 25 al 27 de enero. Distribuidores y casas de repuestos: ¿quieren hablar de K11? Escríbannos y coordinamos.', link: '/distributors' },
+  ahr2: { type: 'promo', en: 'We are at the AHR Expo in Chicago today. If you are walking the floor and want to talk K11, message us.', es: 'Hoy estamos en la AHR Expo de Chicago. Si andan por la feria y quieren hablar de K11, escríbannos.', link: '/distributors' },
+  ahr3: { type: 'promo', en: 'Thank you, Chicago. Great conversations at the AHR Expo. Distributor orders are open by the case, shipped from Miami.', es: 'Gracias, Chicago. Muy buenas conversaciones en la AHR Expo. Los pedidos de distribuidores están abiertos por caja, con despacho desde Miami.' },
+  calc1: { type: 'tip', en: 'Give your techs a shortcut: our K11 TapaFugas dose calculator. Enter the system size, get the dose. Free on our site.', es: 'Dales un atajo a tus técnicos: nuestra calculadora de dosis de K11 TapaFugas. Ingresas el tamaño del equipo y te da la dosis. Gratis en nuestro sitio.', link: '/calculator' },
+  starter1: { type: 'promo', en: 'Stocking K11 for the first time? Our Starter packs mix the products your counter and your techs ask for. Message us for details.', es: '¿Primera vez con K11 en tu mostrador? Nuestros paquetes Starter combinan los productos que piden tus técnicos. Escríbenos para los detalles.', link: '/preorder' },
   pg1: { type: 'promo', en: 'We just toured Miami-Dade supply houses: counters, demos and handshakes. Four K11 products, ready for your shelf. Pre-orders are open, 15% off until Nov 30.', es: 'Recorrimos casas de repuestos de Miami-Dade: mostradores, demos y apretones de mano. Cuatro productos K11 listos para tu estante. Preventa abierta, 15% off hasta el 30 de noviembre.', link: '/preorder' },
   pg2: { type: 'promo', en: 'Seal micro-leaks without pulling the charge. K11 TapaFugas: no recovery, no downtime. Wholesale by the case, shipped from Miami.', es: 'Sellá micro-fugas sin sacar la carga. K11 TapaFugas: sin recuperar gas, sin parar el equipo. Mayorista por caja, despacho desde Miami.', link: '/preorder' },
   pg3: { type: 'promo', en: 'One injection seals the leak and a UV tracer shows where it was. K11 TapaFugas 2-in-1 for your counter.', es: 'Una inyección sella la fuga y el trazador UV muestra dónde estaba. K11 TapaFugas 2-en-1 para tu mostrador.', link: '/preorder' },
@@ -34,8 +39,8 @@ const BANK = {
   pg6: { type: 'promo', en: '15% off K11 pre-orders until Nov 30. Reserve your cases at launch price. Full refund until your order ships. Ships from Miami.', es: '15% off en preventa K11 hasta el 30 de noviembre. Reservá tus cajas al precio de lanzamiento. Reembolso total hasta que salga tu pedido. Despacho desde Miami.', link: '/preorder' }
 };
 // Posts fijos por fecha (post-gira). Tienen prioridad sobre la gira y la rotación.
-const FIXED = { '2026-11-20': 'pg1', '2026-11-23': 'pg2', '2026-11-25': 'pg4', '2026-11-27': 'pg6', '2026-11-30': 'pg3', '2026-12-02': 'pg5', '2026-12-21': 'car1', '2026-12-28': 'car2' };
-const PLAN_VER = '2026-12-18';
+const FIXED = { '2026-11-20': 'pg1', '2026-11-23': 'pg2', '2026-11-25': 'pg4', '2026-11-27': 'pg6', '2026-11-30': 'pg3', '2026-12-02': 'pg5', '2026-12-21': 'car1', '2026-12-28': 'car2', '2027-01-22': 'ahr1', '2027-01-25': 'ahr2', '2027-01-29': 'ahr3', '2027-02-03': 'calc1', '2027-02-10': 'starter1' };
+const PLAN_VER = '2026-12-18b';
 const FILL = ['promo1', 'tip1', 'case4', 'promo2', 'tip3', 'case1', 'promo3', 'tip2', 'case2', 'promo4', 'tip4', 'case3'];
 
 const fmt = (d, L) => new Date(d + 'T12:00:00Z').toLocaleDateString(L === 'es' ? 'es-AR' : 'en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -52,6 +57,7 @@ function tourPosts(t) {
 }
 const CAMPAIGNS = {
   '2026-11': { name: 'Gira Florida · Miami-Dade', tour: { start: '2026-11-09', end: '2026-11-16', area: 'Miami-Dade', stops: { en: 'Tue: Doral · Wed: Hialeah · Thu: Little Havana · Fri: Kendall', es: 'Mar: Doral · Mié: Hialeah · Jue: Little Havana · Vie: Kendall' }, nextEn: 'Back in Florida in January.', nextEs: 'Volvemos a Florida en enero.' } },
+  '2027-02': { name: 'Post-AHR Expo · febrero' },
   '2027-01': { name: 'Gira Florida · enero (fechas a confirmar)', draft: true, tour: { start: '2027-01-11', end: '2027-01-18', area: 'Florida', nextEn: 'More Florida visits coming soon.', nextEs: 'Pronto más visitas en Florida.' } }
 };
 
@@ -72,7 +78,7 @@ function plan(ym) {
     if (after.length) fixed[after[0]] = t.thanks;
     if (after.length > 1) fixed[after[after.length - 1]] = t.next;
   }
-  let k = 0;
+  let k = (Number(ym.slice(5)) * 5) % FILL.length; // cada mes arranca en otro punto de la rotación
   return days.map((d, i) => {
     let p = fixed[d]; if (FIXED[d]) p = { id: FIXED[d], ...BANK[FIXED[d]] }; if (!p) { const id = FILL[k++ % FILL.length]; p = { id, ...BANK[id] }; }
     return { day: d, at: utcAt(d), id: p.id, type: p.type, ...(p.n ? { imgPath: `/assets/social/${p.id}/1.jpg?v=3`, img: `${SITE}/assets/social/${p.id}/1.jpg?v=3`, imgs: Array.from({ length: p.n }, (_, k) => `${SITE}/assets/social/${p.id}/${k + 1}.jpg`) } : { imgPath: `/assets/social/${p.id}.png?v=3`, img: `${SITE}/assets/social/${p.id}.png?v=3` }), text: caption(p, ym, i), nets: IMG_NETS.slice() };

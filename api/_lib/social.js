@@ -24,6 +24,8 @@ const BANK = {
   promo2: { type: 'promo', en: 'Distributors: order K11 online by the case with live stock. Card, ACH, wire or Zelle.', es: 'Distribuidores: pidan K11 online por caja con stock en vivo. Tarjeta, ACH, transferencia o Zelle.' },
   promo3: { type: 'promo', en: 'Safety Data Sheets for every K11 product, ready for your purchasing and compliance team.', es: 'Hojas de seguridad de todos los productos K11, listas para compras y seguridad de tu empresa.', link: '/docs' },
   promo4: { type: 'promo', en: 'Resellers: send your resale certificate and we invoice K11 without sales tax.', es: 'Revendedores: manden su certificado de reventa y facturamos K11 sin sales tax.' },
+  car1: { type: 'carousel', n: 8, en: 'How much K11 TapaFugas does the job need? One 10 ml syringe per 36,000 BTU. Dosing table by system size in 8 slides, and a calculator on our site so your techs skip the math.', es: '¿Cuánto K11 TapaFugas necesita el trabajo? Una jeringa de 10 ml cada 36,000 BTU. Tabla de dosis por tamaño de equipo en 8 slides, y una calculadora en nuestro sitio para que tus técnicos no hagan cuentas.', link: '/calculator' },
+  car2: { type: 'carousel', n: 8, en: 'Seal it. Check it. Same visit. K11 TapaFugas 2-in-1 in 5 steps: it seals micro-leaks and marks them with a UV tracer in one injection.', es: 'Sella. Verifica. En la misma visita. K11 TapaFugas 2 en 1 en 5 pasos: sella micro-fugas y las marca con trazador UV en una sola inyección.' },
   pg1: { type: 'promo', en: 'We just toured Miami-Dade supply houses: counters, demos and handshakes. Four K11 products, ready for your shelf. Pre-orders are open, 15% off until Nov 30.', es: 'Recorrimos casas de repuestos de Miami-Dade: mostradores, demos y apretones de mano. Cuatro productos K11 listos para tu estante. Preventa abierta, 15% off hasta el 30 de noviembre.', link: '/preorder' },
   pg2: { type: 'promo', en: 'Seal micro-leaks without pulling the charge. K11 TapaFugas: no recovery, no downtime. Wholesale by the case, shipped from Miami.', es: 'Sellá micro-fugas sin sacar la carga. K11 TapaFugas: sin recuperar gas, sin parar el equipo. Mayorista por caja, despacho desde Miami.', link: '/preorder' },
   pg3: { type: 'promo', en: 'One injection seals the leak and a UV tracer shows where it was. K11 TapaFugas 2-in-1 for your counter.', es: 'Una inyección sella la fuga y el trazador UV muestra dónde estaba. K11 TapaFugas 2-en-1 para tu mostrador.', link: '/preorder' },
@@ -32,8 +34,8 @@ const BANK = {
   pg6: { type: 'promo', en: '15% off K11 pre-orders until Nov 30. Reserve your cases at launch price. Full refund until your order ships. Ships from Miami.', es: '15% off en preventa K11 hasta el 30 de noviembre. Reservá tus cajas al precio de lanzamiento. Reembolso total hasta que salga tu pedido. Despacho desde Miami.', link: '/preorder' }
 };
 // Posts fijos por fecha (post-gira). Tienen prioridad sobre la gira y la rotación.
-const FIXED = { '2026-11-20': 'pg1', '2026-11-23': 'pg2', '2026-11-25': 'pg4', '2026-11-27': 'pg6', '2026-11-30': 'pg3', '2026-12-02': 'pg5' };
-const PLAN_VER = '2026-11-19';
+const FIXED = { '2026-11-20': 'pg1', '2026-11-23': 'pg2', '2026-11-25': 'pg4', '2026-11-27': 'pg6', '2026-11-30': 'pg3', '2026-12-02': 'pg5', '2026-12-21': 'car1', '2026-12-28': 'car2' };
+const PLAN_VER = '2026-12-18';
 const FILL = ['promo1', 'tip1', 'case4', 'promo2', 'tip3', 'case1', 'promo3', 'tip2', 'case2', 'promo4', 'tip4', 'case3'];
 
 const fmt = (d, L) => new Date(d + 'T12:00:00Z').toLocaleDateString(L === 'es' ? 'es-AR' : 'en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -73,7 +75,7 @@ function plan(ym) {
   let k = 0;
   return days.map((d, i) => {
     let p = fixed[d]; if (FIXED[d]) p = { id: FIXED[d], ...BANK[FIXED[d]] }; if (!p) { const id = FILL[k++ % FILL.length]; p = { id, ...BANK[id] }; }
-    return { day: d, at: utcAt(d), id: p.id, type: p.type, imgPath: `/assets/social/${p.id}.png?v=3`, img: `${SITE}/assets/social/${p.id}.png?v=3`, text: caption(p, ym, i), nets: IMG_NETS.slice() };
+    return { day: d, at: utcAt(d), id: p.id, type: p.type, ...(p.n ? { imgPath: `/assets/social/${p.id}/1.jpg?v=3`, img: `${SITE}/assets/social/${p.id}/1.jpg?v=3`, imgs: Array.from({ length: p.n }, (_, k) => `${SITE}/assets/social/${p.id}/${k + 1}.jpg`) } : { imgPath: `/assets/social/${p.id}.png?v=3`, img: `${SITE}/assets/social/${p.id}.png?v=3` }), text: caption(p, ym, i), nets: IMG_NETS.slice() };
   });
 }
 const ymOf = (d = new Date(), plus = 0) => { const ny = new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' })); ny.setDate(1); ny.setMonth(ny.getMonth() + plus); return ny.getFullYear() + '-' + String(ny.getMonth() + 1).padStart(2, '0'); };
@@ -101,7 +103,7 @@ async function programar(p, text, nets) {
   const f = new FormData();
   f.append('user', UP_USER);
   for (const n of nets || p.nets) f.append('platform[]', UP_NET[n]);
-  f.append('photos[]', p.img.split('?')[0]);
+  for (const u of (p.imgs || [p.img.split('?')[0]])) f.append('photos[]', u);
   f.append('title', text);
   f.append('scheduled_date', p.at);
   f.append('external_id', 'k11-' + p.day + '-' + p.id);

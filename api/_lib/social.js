@@ -31,6 +31,13 @@ const BANK = {
   ahr3: { type: 'promo', en: 'Thank you, Chicago. Great conversations at the AHR Expo. Distributor orders are open by the case, shipped from Miami.', es: 'Gracias, Chicago. Muy buenas conversaciones en la AHR Expo. Los pedidos de distribuidores están abiertos por caja, con despacho desde Miami.' },
   calc1: { type: 'tip', en: 'Give your techs a shortcut: our K11 TapaFugas dose calculator. Enter the system size, get the dose. Free on our site.', es: 'Dales un atajo a tus técnicos: nuestra calculadora de dosis de K11 TapaFugas. Ingresas el tamaño del equipo y te da la dosis. Gratis en nuestro sitio.', link: '/calculator' },
   starter1: { type: 'promo', en: 'Stocking K11 for the first time? Our Starter packs mix the products your counter and your techs ask for. Message us for details.', es: '¿Primera vez con K11 en tu mostrador? Nuestros paquetes Starter combinan los productos que piden tus técnicos. Escríbenos para los detalles.', link: '/preorder' },
+  feat1: { type: 'tip', en: 'No evacuation, no recovery, no downtime: K11 TapaFugas goes in through the low-side port with the system running.', es: 'Sin evacuar, sin recuperar, sin parar el equipo: K11 TapaFugas entra por el puerto de baja con el sistema en marcha.', link: '/order' },
+  feat2: { type: 'tip', en: 'One 10 ml K11 TapaFugas syringe per 36,000 BTU, ready to use. A 10 ml syringe covers systems up to 3 TR (manufacturer dosing table).', es: 'Una jeringa de 10 ml de K11 TapaFugas cada 36,000 BTU, lista para usar. Una jeringa de 10 ml cubre equipos de hasta 3 TR (tabla de dosis del fabricante).', link: '/calculator' },
+  feat3: { type: 'tip', en: 'K11 TapaFugas 2-in-1 seals the leak and marks it with a UV tracer in one injection. Verify before you leave the site.', es: 'K11 TapaFugas 2 en 1 sella la fuga y la marca con trazador UV en una sola inyección. Verifica antes de irte del sitio.', link: '/order' },
+  feat4: { type: 'tip', en: 'Find the leak first: K11 Revela Fugas UV dye, a UV light and a few minutes of run time.', es: 'Primero encuentra la fuga: tinte UV K11 Revela Fugas, una linterna UV y unos minutos de funcionamiento.', link: '/order' },
+  feat5: { type: 'tip', en: 'K11 Sella Plus seals and lubricates flares, flanges, gaskets and O-rings, and stays flexible. 35 ml bottle.', es: 'K11 Sella Plus sella y lubrica flares, bridas, juntas y O-rings, y se mantiene flexible. Frasco de 35 ml.', link: '/order' },
+  feat6: { type: 'tip', en: 'One product for every job: K11 TapaFugas is compatible with all refrigerants and lubricants.', es: 'Un solo producto para cada trabajo: K11 TapaFugas es compatible con todos los refrigerantes y lubricantes.', link: '/order' },
+  feat7: { type: 'promo', en: 'Safety Data Sheets ready for every K11 product, for your purchasing and compliance team.', es: 'Hojas de seguridad listas para cada producto K11, para tu equipo de compras y cumplimiento.', link: '/docs' },
   pg1: { type: 'promo', en: 'We just toured Miami-Dade supply houses: counters, demos and handshakes. Four K11 products, ready for your shelf. Pre-orders are open, 15% off until Nov 30.', es: 'Recorrimos casas de repuestos de Miami-Dade: mostradores, demos y apretones de mano. Cuatro productos K11 listos para tu estante. Preventa abierta, 15% off hasta el 30 de noviembre.', link: '/preorder' },
   pg2: { type: 'promo', en: 'Seal micro-leaks without pulling the charge. K11 TapaFugas: no recovery, no downtime. Wholesale by the case, shipped from Miami.', es: 'Sellá micro-fugas sin sacar la carga. K11 TapaFugas: sin recuperar gas, sin parar el equipo. Mayorista por caja, despacho desde Miami.', link: '/preorder' },
   pg3: { type: 'promo', en: 'One injection seals the leak and a UV tracer shows where it was. K11 TapaFugas 2-in-1 for your counter.', es: 'Una inyección sella la fuga y el trazador UV muestra dónde estaba. K11 TapaFugas 2-en-1 para tu mostrador.', link: '/preorder' },
@@ -39,8 +46,8 @@ const BANK = {
   pg6: { type: 'promo', en: '15% off K11 pre-orders until Nov 30. Reserve your cases at launch price. Full refund until your order ships. Ships from Miami.', es: '15% off en preventa K11 hasta el 30 de noviembre. Reservá tus cajas al precio de lanzamiento. Reembolso total hasta que salga tu pedido. Despacho desde Miami.', link: '/preorder' }
 };
 // Posts fijos por fecha (post-gira). Tienen prioridad sobre la gira y la rotación.
-const FIXED = { '2026-11-20': 'pg1', '2026-11-23': 'pg2', '2026-11-25': 'pg4', '2026-11-27': 'pg6', '2026-11-30': 'pg3', '2026-12-02': 'pg5', '2026-12-21': 'car1', '2026-12-28': 'car2', '2027-01-22': 'ahr1', '2027-01-25': 'ahr2', '2027-01-29': 'ahr3', '2027-02-03': 'calc1', '2027-02-10': 'starter1' };
-const PLAN_VER = '2026-12-18b';
+const FIXED = { '2026-11-20': 'pg1', '2026-11-23': 'pg2', '2026-11-25': 'pg4', '2026-11-27': 'pg6', '2026-11-30': 'pg3', '2026-12-02': 'pg5', '2026-12-21': 'car1', '2026-12-28': 'car2', '2027-01-04': 'feat1', '2027-01-06': 'feat2', '2027-01-08': 'feat3', '2027-01-11': 'feat4', '2027-01-13': 'feat5', '2027-01-15': 'feat6', '2027-01-18': 'feat7', '2027-01-20': 'pg5', '2027-01-27': 'promo1', '2027-01-22': 'ahr1', '2027-01-25': 'ahr2', '2027-01-29': 'ahr3', '2027-02-03': 'calc1', '2027-02-10': 'starter1' };
+const PLAN_VER = '2026-12-18c';
 const FILL = ['promo1', 'tip1', 'case4', 'promo2', 'tip3', 'case1', 'promo3', 'tip2', 'case2', 'promo4', 'tip4', 'case3'];
 
 const fmt = (d, L) => new Date(d + 'T12:00:00Z').toLocaleDateString(L === 'es' ? 'es-AR' : 'en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -58,7 +65,7 @@ function tourPosts(t) {
 const CAMPAIGNS = {
   '2026-11': { name: 'Gira Florida · Miami-Dade', tour: { start: '2026-11-09', end: '2026-11-16', area: 'Miami-Dade', stops: { en: 'Tue: Doral · Wed: Hialeah · Thu: Little Havana · Fri: Kendall', es: 'Mar: Doral · Mié: Hialeah · Jue: Little Havana · Vie: Kendall' }, nextEn: 'Back in Florida in January.', nextEs: 'Volvemos a Florida en enero.' } },
   '2027-02': { name: 'Post-AHR Expo · febrero' },
-  '2027-01': { name: 'Gira Florida · enero (fechas a confirmar)', draft: true, tour: { start: '2027-01-11', end: '2027-01-18', area: 'Florida', nextEn: 'More Florida visits coming soon.', nextEs: 'Pronto más visitas en Florida.' } }
+  '2027-01': { name: 'Producto + AHR Expo · enero' }
 };
 
 const slots = ym => { const [y, m] = ym.split('-').map(Number), out = []; for (let d = 1; d <= 31; d++) { const dt = new Date(Date.UTC(y, m - 1, d)); if (dt.getUTCMonth() !== m - 1) break; if ([1, 3, 5].includes(dt.getUTCDay())) out.push(dt.toISOString().slice(0, 10)); } return out; };

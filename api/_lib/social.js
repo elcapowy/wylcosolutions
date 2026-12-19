@@ -3,7 +3,7 @@ const { redis } = require('./core');
 const PUB = require('./publicar');
 const SITE = 'https://wylcosolutions.com';
 const KEY = PUB.hayClave() ? '1' : ''; // hay al menos un proveedor con clave
-const IMG_NETS = ['instagram', 'facebook', 'linkedin', 'gmb'];
+const IMG_NETS = ['instagram', 'facebook', 'linkedin', 'gmb', 'tiktok'];
 const NETS = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', gmb: 'Google Business', tiktok: 'TikTok', youtube: 'YouTube Shorts' };
 // Decir "exclusivo/único" SOLO con contrato de exclusividad firmado (ver CLAUDE.md)
 const SELLER = { en: 'K11 wholesale distributor in the USA', es: 'Distribuidor mayorista de K11 en EE.UU.' };
@@ -92,10 +92,11 @@ function plan(ym) {
 }
 const ymOf = (d = new Date(), plus = 0) => { const ny = new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' })); ny.setDate(1); ny.setMonth(ny.getMonth() + plus); return ny.getFullYear() + '-' + String(ny.getMonth() + 1).padStart(2, '0'); };
 function meses() { const s = new Set([ymOf(), ymOf(new Date(), 1), ymOf(new Date(), 2), ...Object.keys(CAMPAIGNS)]); return [...s].filter(m => m >= ymOf()).sort(); }
-async function mes(ym) { const [x] = await redis([['HGET', 'k11:socialm', ym]]); if (x) { const m = JSON.parse(x); if (m.estado !== 'borrador' || m.ver === PLAN_VER) return m; const c0 = CAMPAIGNS[ym], n = { ym, name: c0 ? c0.name : 'Rotación', draft: !!(c0 && c0.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER }; await guardar(n); return n; }  const c = CAMPAIGNS[ym]; return { ym, name: c ? c.name : 'Rotación', draft: !!(c && c.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER }; }
+async function mes(ym) { const [x] = await redis([['HGET', 'k11:socialm', ym]]); if (x) { const m = JSON.parse(x); if (m.estado === 'borrador' && !m.tk) { m.tk = 1; for (const p of m.posts || []) if (Array.isArray(p.nets) && !p.nets.includes('tiktok')) p.nets.push('tiktok'); await guardar(m); } if (m.estado !== 'borrador' || m.ver === PLAN_VER) return m; const c0 = CAMPAIGNS[ym], n = { ym, name: c0 ? c0.name : 'Rotación', draft: !!(c0 && c0.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER, tk: 1 }; await guardar(n); return n; }  const c = CAMPAIGNS[ym]; return { ym, name: c ? c.name : 'Rotación', draft: !!(c && c.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER, tk: 1 }; }
 const guardar = m => redis([['HSET', 'k11:socialm', m.ym, JSON.stringify(m)]]);
 
 const conectadas = () => PUB.conectadas(IMG_NETS);
+const estadoRedes = () => PUB.estado(IMG_NETS); // { conn, provs }
 
 // Cuentas aliadas: solo las marcadas "ok" (aceptaron) se mencionan en cada post
 const ALIADOS_INI = [
@@ -171,6 +172,6 @@ async function editarPost(ym, i, text, nets, off) {
   if (Array.isArray(nets)) p.nets = nets.filter(n => IMG_NETS.includes(n));
   p.off = !!off; await guardar(m); return m;
 }
-async function regenerarMes(ym) { const c = CAMPAIGNS[ym]; const m = { ym, name: c ? c.name : 'Rotación', draft: !!(c && c.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER }; await guardar(m); return m; }
+async function regenerarMes(ym) { const c = CAMPAIGNS[ym]; const m = { ym, name: c ? c.name : 'Rotación', draft: !!(c && c.draft), estado: 'borrador', posts: plan(ym), ver: PLAN_VER, tk: 1 }; await guardar(m); return m; }
 
-module.exports = { aliados, guardarAliados, menciones, KEY, NETS, IMG_NETS, SELLER, CAMPAIGNS, meses, mes, plan, aprobarMes, cancelarMes, editarPost, regenerarMes, conectadas, empujarPendientes, proveedores: () => PUB.resumen(IMG_NETS) };
+module.exports = { aliados, guardarAliados, menciones, KEY, NETS, IMG_NETS, SELLER, CAMPAIGNS, meses, mes, plan, aprobarMes, cancelarMes, editarPost, regenerarMes, conectadas, estadoRedes, empujarPendientes, proveedores: () => PUB.resumen(IMG_NETS) };

@@ -1,31 +1,36 @@
 // Proveedores de publicación para el portal de redes (api/_lib/social.js).
-// Por defecto: Zernio (plan gratis: 2 cuentas, posts ilimitados) para Instagram y Facebook,
-// Buffer (plan gratis: 3 canales, 10 posts en cola por canal) para LinkedIn y Google Business.
-// Upload-Post queda de respaldo: si falta la clave del proveedor elegido y hay UPLOADPOST_API_KEY, publica por ahí.
+// Cada red sale por el proveedor donde está conectada: Zernio (plan gratis: 2 cuentas, posts ilimitados)
+// o Buffer (plan gratis: 3 canales, 10 posts en cola por canal). Si está en los dos, gana el preferido (DEF).
+// TikTok solo sale por Buffer o Zernio. Upload-Post queda de respaldo si la red no está en ninguno de los dos.
 //
 // Vars Vercel: ZERNIO_API_KEY, BUFFER_API_KEY. Opcionales: BUFFER_ORG_ID (si hay más de una organización),
 // BUFFER_DIAS (días de anticipación con que se cargan los posts en Buffer, default 10),
-// REDES_PROVEEDOR para cambiar la ruta, ej. "instagram:zernio,facebook:zernio,linkedin:buffer,gmb:buffer".
+// REDES_PROVEEDOR para forzar la ruta, ej. "instagram:buffer,gmb:zernio" (si no, se elige sola por lo conectado).
 const UP = 'uploadpost', ZE = 'zernio', BU = 'buffer';
 const NOMBRE = { [ZE]: 'Zernio', [BU]: 'Buffer', [UP]: 'Upload-Post' };
-const DEF = { instagram: ZE, facebook: ZE, linkedin: BU, gmb: BU };
+const DEF = { instagram: ZE, facebook: ZE, linkedin: BU, gmb: BU, tiktok: BU };
 const env = k => (process.env[k] || '').trim();
 const key = prov => env({ [ZE]: 'ZERNIO_API_KEY', [BU]: 'BUFFER_API_KEY', [UP]: 'UPLOADPOST_API_KEY' }[prov]);
 const VENTANA = () => (Number(env('BUFFER_DIAS')) || 10) * 864e5;
 
-function rutas() {
-  const r = { ...DEF };
+function forzadas() {
+  const r = {};
   for (const par of env('REDES_PROVEEDOR').split(',')) { const [n, p] = par.split(':').map(x => (x || '').trim().toLowerCase()); if (n in DEF && [ZE, BU, UP].includes(p)) r[n] = p; }
   return r;
 }
-// Proveedor que publica cada red: el elegido si tiene clave; si no, Upload-Post si tiene clave; si no, ninguno.
-function proveedor(net) { const p = rutas()[net]; if (p && key(p)) return p; if (key(UP)) return UP; return null; }
+const UP_OK = n => n !== 'tiktok'; // Upload-Post gratis no publica en TikTok
+// Proveedor sin mirar lo conectado: el forzado o el preferido si tiene clave; si no, el otro (Zernio/Buffer); si no, Upload-Post.
+function proveedor(net) {
+  const f = forzadas()[net]; if (f) return key(f) ? f : null;
+  const pref = DEF[net], otro = pref === ZE ? BU : ZE;
+  if (key(pref)) return pref; if (key(otro)) return otro; if (key(UP) && UP_OK(net)) return UP; return null;
+}
 const hayClave = () => !!(key(ZE) || key(BU) || key(UP));
 async function json(r) { const t = await r.text(); try { return JSON.parse(t); } catch { return { message: t.slice(0, 200) }; } }
 const msg = j => (j && (j.error && (j.error.message || j.error)) || j.message || '');
 
 // ── Zernio (https://zernio.com/api/v1, Bearer) ──
-const ZNET = { instagram: 'instagram', facebook: 'facebook', linkedin: 'linkedin', gmb: 'googlebusiness' };
+const ZNET = { instagram: 'instagram', facebook: 'facebook', linkedin: 'linkedin', gmb: 'googlebusiness', tiktok: 'tiktok' };
 async function z(path, method = 'GET', body) {
   const r = await fetch('https://zernio.com/api/v1/' + path, { method, headers: { Authorization: 'Bearer ' + key(ZE), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const j = await json(r);
@@ -46,7 +51,7 @@ async function zProgramar(nets, text, imgs, at, cuentas) {
 }
 
 // ── Buffer (GraphQL en https://api.buffer.com, Bearer) ──
-const BNET = { instagram: 'instagram', facebook: 'facebook', linkedin: 'linkedin', gmb: 'googlebusiness' };
+const BNET = { instagram: 'instagram', facebook: 'facebook', linkedin: 'linkedin', gmb: 'googlebusiness', tiktok: 'tiktok' };
 async function bq(query, variables) {
   const r = await fetch('https://api.buffer.com', { method: 'POST', headers: { Authorization: 'Bearer ' + key(BU), 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
   const j = await json(r);
@@ -77,6 +82,7 @@ async function bProgramar(net, text, imgs, at, org, canal) {
   for (const u of fotos) ids.push(await bSubir(u, org));
   const input = { channelId: canal, text: net === 'gmb' ? text.slice(0, 1500) : text, schedulingType: 'automatic', mode: 'customScheduled', dueAt: at, assets: ids.map(id => ({ image: { id } })) };
   if (net === 'gmb') input.metadata = { google: { type: 'whats_new' } };
+  if (net === 'tiktok') { input.text = text.slice(0, 2200); input.metadata = { tiktok: { title: text.split('\n')[0].slice(0, 90) } }; } // TikTok: carrusel de fotos
   const d = await bq(B_CREAR, { input }), c = d.createPost || {};
   if (c.message || !c.post) throw new Error('Buffer: ' + (c.message || 'no devolvió el post'));
   return c.post.id;
@@ -115,29 +121,36 @@ async function upProgramar(nets, text, imgs, at, ext) {
 }
 
 // ── Contexto: cuentas conectadas de cada proveedor, leídas una vez por operación ──
+// ctx.prov[red] = proveedor que la publica (donde está conectada); ctx.con[red] = si está conectada.
 async function contexto(nets) {
-  const provs = new Set(nets.map(proveedor).filter(Boolean)), ctx = { con: {}, falla: {} };
-  await Promise.all([...provs].map(async p => {
+  const ctx = { con: {}, falla: {}, prov: {} }, f = forzadas();
+  const leer = [ZE, BU, UP].filter(p => key(p) && (p !== UP || nets.some(n => UP_OK(n))));
+  await Promise.all(leer.map(async p => {
     try {
       if (p === ZE) ctx.zCuentas = await zCuentas();
       if (p === BU) { ctx.org = await bOrg(); ctx.bCanales = await bCanales(ctx.org); }
       if (p === UP) ctx.upNets = await upConectadas();
     } catch (e) { ctx.falla[p] = String(e.message || e); }
   }));
+  const tiene = (p, n) => !!key(p) && !ctx.falla[p] && (p === ZE ? !!(ctx.zCuentas || {})[n] : p === BU ? !!(ctx.bCanales || {})[n] : UP_OK(n) && (ctx.upNets || []).includes(n));
   for (const n of nets) {
-    const p = proveedor(n);
-    ctx.con[n] = !!p && !ctx.falla[p] && (p === ZE ? !!(ctx.zCuentas || {})[n] : p === BU ? !!(ctx.bCanales || {})[n] : (ctx.upNets || []).includes(n));
+    const pref = DEF[n], otro = pref === ZE ? BU : ZE;
+    const p = f[n] || [pref, otro, UP].find(x => tiene(x, n)) || proveedor(n);
+    ctx.prov[n] = p || null;
+    ctx.con[n] = !!p && tiene(p, n);
   }
   return ctx;
 }
 
-// Redes conectadas (para el portal). null si no se pudo leer ningún proveedor.
-async function conectadas(nets) {
-  if (!hayClave()) return null;
-  const ctx = await contexto(nets), provs = new Set(nets.map(proveedor).filter(Boolean));
-  if (provs.size && [...provs].every(p => ctx.falla[p])) return null;
-  return nets.filter(n => ctx.con[n]);
+// Estado para el portal: redes conectadas (null si no se pudo leer ningún proveedor) y quién publica cada una.
+async function estado(nets) {
+  if (!hayClave()) return { conn: null, provs: resumen(nets) };
+  const ctx = await contexto(nets), usados = new Set(Object.values(ctx.prov).filter(Boolean));
+  const provs = nets.map(n => ({ net: n, prov: ctx.prov[n], nombre: NOMBRE[ctx.prov[n]] || 'sin proveedor' }));
+  if (usados.size && [...usados].every(p => ctx.falla[p])) return { conn: null, provs };
+  return { conn: nets.filter(n => ctx.con[n]), provs };
 }
+async function conectadas(nets) { return (await estado(nets)).conn; }
 function resumen(nets) { return nets.map(n => ({ net: n, prov: proveedor(n), nombre: NOMBRE[proveedor(n)] || 'sin proveedor' })); }
 
 // Programa un post. Buffer solo recibe posts dentro de la ventana (su cola gratis es de 10 por canal);
@@ -145,7 +158,7 @@ function resumen(nets) { return nets.map(n => ({ net: n, prov: proveedor(n), nom
 async function programar(p, text, nets, ctx, ahora = Date.now()) {
   const imgs = p.imgs || [p.img.split('?')[0]], jobs = p.jobs || {}, pend = [], err = [];
   const porProv = {};
-  for (const n of nets) { const pr = proveedor(n); if (!pr) { err.push(n + ': sin proveedor'); continue; } if (ctx.falla[pr]) { err.push(n + ': ' + ctx.falla[pr]); continue; } if (!ctx.con[n]) { err.push(n + ': sin conectar en ' + NOMBRE[pr]); continue; } (porProv[pr] = porProv[pr] || []).push(n); }
+  for (const n of nets) { const pr = (ctx.prov || {})[n] !== undefined ? ctx.prov[n] : proveedor(n); if (!pr) { err.push(n + ': sin proveedor'); continue; } if (ctx.falla[pr]) { err.push(n + ': ' + ctx.falla[pr]); continue; } if (!ctx.con[n]) { err.push(n + ': sin conectar en ' + NOMBRE[pr]); continue; } (porProv[pr] = porProv[pr] || []).push(n); }
   if (porProv[ZE]) { try { jobs.zernio = await zProgramar(porProv[ZE], text, imgs, p.at, ctx.zCuentas); } catch (e) { porProv[ZE].forEach(n => err.push(n + ': ' + e.message)); } }
   if (porProv[UP]) { try { jobs.uploadpost = await upProgramar(porProv[UP], text, imgs, p.at, 'k11-' + p.day + '-' + p.id); } catch (e) { porProv[UP].forEach(n => err.push(n + ': ' + e.message)); } }
   if (porProv[BU]) {
@@ -165,4 +178,4 @@ async function cancelar(p) {
   for (const id of [j.uploadpost, p.job].filter(Boolean)) { try { await up('uploadposts/schedule/' + id, 'DELETE'); } catch {} }
 }
 
-module.exports = { NOMBRE, proveedor, hayClave, contexto, conectadas, resumen, programar, cancelar, VENTANA };
+module.exports = { NOMBRE, proveedor, hayClave, contexto, estado, conectadas, resumen, programar, cancelar, VENTANA };

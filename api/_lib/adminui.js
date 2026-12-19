@@ -239,7 +239,7 @@ ${G('Campaña de mails', [['/api/panel?k=' + K, 'Panel de envíos', 'ver, dar de
 ${G('Tienda pública', [['/order', 'Página de compra', 'EN', 1], ['/es/order', 'Página de compra', 'ES', 1], ['/api/stock', 'Stock en vivo (JSON)', '', 1], ['/catalog.json', 'Catálogo para IA', '', 1], ['/llms.txt', 'llms.txt', '', 1]])}
 ${G('Sitio web', [['/', 'Inicio', '', 1], ['/products', 'Productos', '', 1], ['/docs', 'Hojas de seguridad (SDS)', '', 1], ['/distributors', 'Distribuidores', '', 1], ['/es', 'Versión español', '', 1], ['/sitemap.xml', 'Sitemap', '', 1]])}
 ${G('Materiales (con contraseña)', [['/k11', 'Todos los materiales', '', 1], ['/k11/precios', 'Lista de precios', '', 1], ['/k11/ficha', 'Ficha técnica', '', 1], ['/k11/flyer', 'Flyer distribuidores', '', 1], ['/k11/kit', 'Kit de impresión', '', 1], ['/k11/margenes', 'Márgenes', '', 1], ['/k11/carta', 'Carta de presentación', '', 1], ['/k11/formulario', 'Formulario', '', 1], ['/k11/tarjeta', 'Tarjeta personal', '', 1]])}
-${G('Redes sociales', [['/admin?v=redes', 'Calendario mensual', 'aprobar mes'], ['https://zernio.com', 'Zernio · Instagram y Facebook', '↗', 1], ['https://publish.buffer.com', 'Buffer · LinkedIn y Google Business', '↗', 1], ['https://business.facebook.com', 'Meta Business Suite', '↗', 1], ['https://www.linkedin.com', 'LinkedIn', '↗', 1], ['https://business.google.com', 'Google Business', '↗', 1]])}
+${G('Redes sociales', [['/admin?v=redes', 'Calendario mensual', 'aprobar mes'], ['https://zernio.com', 'Zernio · publica redes (gratis 2)', '↗', 1], ['https://publish.buffer.com', 'Buffer · publica redes (gratis 3)', '↗', 1], ['https://business.facebook.com', 'Meta Business Suite', '↗', 1], ['https://www.linkedin.com', 'LinkedIn', '↗', 1], ['https://business.google.com', 'Google Business', '↗', 1]])}
 ${G('Servicios', [[dash, 'Stripe · panel', '↗', 1], [dash + '/payments', 'Stripe · pagos', '↗', 1], [dash + '/invoices', 'Stripe · facturas', '↗', 1], [dash + '/webhooks', 'Stripe · webhooks', '↗', 1], ['https://vercel.com/dashboard', 'Vercel · deploys y variables', '↗', 1], ['https://console.upstash.com', 'Upstash · base de datos', '↗', 1], ['https://analytics.google.com', 'Google Analytics', '↗', 1], ['https://github.com', 'GitHub · repo wylco-site', '↗', 1]])}
 </div>
 <div class="card tw"><div style="padding:16px 16px 0;display:flex;justify-content:space-between;align-items:center"><h2>Últimas ventas</h2><a href="/admin?v=ventas&f=todas">Ver todas →</a></div>${rec ? `<table><tbody>${rec}</tbody></table>` : empty('Todavía no hay ventas.')}</div>`;
@@ -251,9 +251,8 @@ const TIPO = { tip: 'Tip mostrador', case: 'Caso de campo', promo: 'Distribuidor
 const MES = ym => new Date(ym + '-15T12:00:00Z').toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 function redes({ m, meses, conn, hasKey, provs = [], NETS, IMG_NETS, seller, aliados = [] }) {
   const st = !hasKey ? `<div class="steps-c"><h2>Conectar las redes (una sola vez)</h2><ol>
-<li>Crear las cuentas de la marca: Instagram (profesional), página de Facebook, página de empresa en LinkedIn y Google Business Profile.</li>
-<li>En <a href="https://zernio.com" target="_blank" rel="noopener">Zernio</a> (gratis hasta 2 cuentas) conectar Instagram y Facebook.</li>
-<li>En <a href="https://publish.buffer.com" target="_blank" rel="noopener">Buffer</a> (gratis hasta 3 canales) conectar la página de LinkedIn y Google Business.</li>
+<li>Crear las cuentas de la marca: Instagram (profesional), página de Facebook, página de empresa en LinkedIn, Google Business Profile y TikTok (cuenta de empresa).</li>
+<li>En <a href="https://zernio.com" target="_blank" rel="noopener">Zernio</a> (gratis hasta 2 cuentas) y en Buffer (gratis hasta 3 canales) conectar las redes: cada red sale por donde esté conectada.</li>
 <li>En Vercel cargar <b>ZERNIO_API_KEY</b> y <b>BUFFER_API_KEY</b> (la API key de cada una, en su configuración). Redeploy.</li>
 <li>Volver acá, revisar el mes y tocar <b>Aprobar mes</b>: todo queda programado.</li></ol>
 <p class="mut" style="margin:10px 0 0;font-size:13px">Mientras tanto podés publicar a mano: descargá la imagen y copiá el texto.</p></div>`

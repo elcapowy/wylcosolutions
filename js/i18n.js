@@ -92,14 +92,6 @@ window.T = {
       sub:'Access Safety Data Sheets, Technical Data Sheets, and compliance documents for all K11 products. OSHA-compliant. GHS formatted.',
       btn1:'View SDS Docs', btn2:'Contact Technical Support'
     },
-    preorder: {
-      eyebrow:'Limited Pre-Order',
-      title:'Lock In Your 20% Discount',
-      sub:'Be among the first US distributors and contractors to carry K11. Pre-order now and get exclusive launch pricing on your first bulk purchase.',
-      ph1:'Your full name', ph2:'Company name', ph3:'Email address', ph4:'Phone number',
-      btn:'Claim Pre-Order Discount',
-      success:{title:'You\'re on the list!',sub:'Our Miami team will contact you within 24 hours with your exclusive pre-order pricing details.'}
-    },
     faq: {
       eyebrow:'FAQ', title:'Questions answered.',
       items:[
@@ -218,14 +210,6 @@ window.T = {
       title:'¿Necesitás Documentación Técnica?',
       sub:'Accedé a Fichas de Seguridad, Fichas Técnicas y documentos de cumplimiento para todos los productos K11.',
       btn1:'Ver Documentos SDS', btn2:'Contactar Soporte Técnico'
-    },
-    preorder: {
-      eyebrow:'Pre-Orden Limitada',
-      title:'Asegurá Tu Descuento del 20%',
-      sub:'Sé uno de los primeros distribuidores y contratistas en EE.UU. en llevar K11. Pre-ordena ahora y obtén precios exclusivos de lanzamiento.',
-      ph1:'Tu nombre completo', ph2:'Nombre de la empresa', ph3:'Correo electrónico', ph4:'Número de teléfono',
-      btn:'Reclamar Descuento de Pre-Orden',
-      success:{title:'¡Estás en la lista!',sub:'Nuestro equipo de Miami te contactará en 24 horas con los detalles de tu precio exclusivo de pre-orden.'}
     },
     faq: {
       eyebrow:'FAQ', title:'Preguntas respondidas.',

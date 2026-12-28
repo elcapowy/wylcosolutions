@@ -493,63 +493,6 @@ function DocsStrip({ lang, setPage }) {
   );
 }
 
-/* ---------- PREORDER ---------- */
-function PreorderSection({ lang, preorderRef }) {
-  const T = window.T[lang].preorder;
-  const [done, setDone] = useState(false);
-  async function submit(e) {
-    e.preventDefault();
-    const btn = e.target.querySelector('button');
-    const origText = btn.textContent;
-    btn.textContent = '...';
-    btn.disabled = true;
-    const fd = new FormData(e.target);
-    const params = {
-      from_name:    fd.get('name') || '—',
-      from_email:   fd.get('email'),
-      company:      fd.get('company') || '—',
-      phone:        fd.get('phone') || '—',
-      inquiry_type: lang === 'en' ? 'Pre-Order / Quote Request' : 'Pre-Order / Cotización',
-      message:      '—',
-      lang:         lang === 'en' ? 'English' : 'Español',
-    };
-    try {
-      await window.wylcoSend(window.EJS.tplContact, params);
-      setDone(true);
-    } catch(err) {
-      console.error('EmailJS preorder error:', err);
-      btn.textContent = origText;
-      btn.disabled = false;
-    }
-  }
-  return (
-    <section id="preorder" className="preorder-section section" ref={preorderRef}>
-      <div className="preorder-bg"></div>
-      <div className="preorder-inner">
-        <div className="eyebrow no-line" style={{ justifyContent:'center', color:'rgba(255,255,255,.5)' }}>{T.eyebrow}</div>
-        <div className="headline" style={{ color:'#fff', marginBottom:'16px', fontSize:'clamp(2rem,4vw,3rem)' }}>{T.title}</div>
-        <p className="body-md white-muted" style={{ marginBottom:'36px' }}>{T.sub}</p>
-        {done ? (
-          <div className="preorder-success" style={{ display:'block' }}>
-            <h3>{T.success.title}</h3>
-            <p style={{ color:'rgba(255,255,255,.6)', marginTop:'.5rem' }}>{T.success.sub}</p>
-          </div>
-        ) : (
-          <form className="preorder-form" onSubmit={submit}>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'14px' }}>
-              <input name="name" type="text" placeholder={T.ph1} required/>
-              <input name="company" type="text" placeholder={T.ph2}/>
-            </div>
-            <input name="email" type="email" placeholder={T.ph3} required/>
-            <input name="phone" type="tel" placeholder={T.ph4}/>
-            <button type="submit">{T.btn}</button>
-          </form>
-        )}
-      </div>
-    </section>
-  );
-}
-
 /* ---------- FAQ ---------- */
 function FaqSection({ lang }) {
   const T = window.T[lang].faq;
@@ -633,7 +576,6 @@ function HomePage({ lang, setPage, openPreorder, preorderRef }) {
       <TestimonialsSection lang={lang}/>
       <MarketSection lang={lang}/>
       <DocsStrip lang={lang} setPage={setPage}/>
-      <PreorderSection lang={lang} preorderRef={preorderRef}/>
       <FaqSection lang={lang}/>
       <FinalCta lang={lang} setPage={setPage} openPreorder={openPreorder}/>
     </div>

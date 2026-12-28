@@ -63,16 +63,7 @@ function App() {
   }, []);
 
   function openPreorder() {
-    if (page !== 'home') {
-      setPage('home');
-      setTimeout(() => {
-        const el = document.getElementById('preorder');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 150);
-    } else {
-      const el = document.getElementById('preorder');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    window.location.href = lang === 'es' ? '/es/order' : '/order';
   }
 
   useEffectApp(() => {

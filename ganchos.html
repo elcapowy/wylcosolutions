@@ -56,6 +56,9 @@ footer{margin-top:50px;color:var(--mu);font-size:13px;border-top:1px solid #2327
   <h2 class="sec" data-t="unitsTitle"></h2>
   <p class="secsub" data-t="unitsSub"></p>
   <section class="grid" id="grid2"></section>
+  <h2 class="sec" data-t="insideTitle"></h2>
+  <p class="secsub" data-t="insideSub"></p>
+  <a class="dl" id="inside" data-t="insideBtn"></a>
   <footer>Wylco Solutions LLC · Miami, FL · K11 TapaFugas · K11 TapaFugas 2 en 1</footer>
 </div>
 <script>
@@ -73,15 +76,18 @@ const UNITS = [
 const T = {
   es: {title: 'Videos <em>K11</em>', sub: 'Los ganchos muestran el problema y la salida con K11 TapaFugas o el 2 en 1. Los videos por equipo muestran cómo actúa K11.',
        genTitle: 'Gancho general', genText: 'El video que recorre todos los equipos.', download: 'Descargar', unit: 'Video gancho',
-       hooksTitle: 'Ganchos <em>por equipo</em>', unitsTitle: 'Videos <em>por equipo</em>', unitsSub: 'Cómo actúa K11 en cada equipo, paso a paso.', unit2: 'Video del equipo'},
+       hooksTitle: 'Ganchos <em>por equipo</em>', unitsTitle: 'Videos <em>por equipo</em>', unitsSub: 'Cómo actúa K11 en cada equipo, paso a paso.', unit2: 'Video del equipo',
+       insideTitle: 'Por dentro <em>del circuito</em>', insideSub: 'Recorrido 3D interactivo: seguí el producto desde la válvula de baja hasta la microfuga.', insideBtn: 'Abrir el recorrido 3D', insideUrl: '/k11-por-dentro/'},
   en: {title: 'K11 <em>videos</em>', sub: 'The hooks show the problem and the way out with K11 TapaFugas or the 2-in-1. The unit videos show how K11 works.',
        genTitle: 'General hook', genText: 'The video that covers every unit.', download: 'Download', unit: 'Hook video',
-       hooksTitle: 'Hooks <em>by unit</em>', unitsTitle: 'Videos <em>by unit</em>', unitsSub: 'How K11 works in each unit, step by step.', unit2: 'Unit video'},
+       hooksTitle: 'Hooks <em>by unit</em>', unitsTitle: 'Videos <em>by unit</em>', unitsSub: 'How K11 works in each unit, step by step.', unit2: 'Unit video',
+       insideTitle: 'Inside <em>the circuit</em>', insideSub: 'Interactive 3D tour: follow the product from the low-side valve to the micro-leak.', insideBtn: 'Open the 3D tour', insideUrl: '/k11-inside/'},
 };
 function setLang(l) {
   document.documentElement.lang = l;
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
   document.querySelectorAll('[data-t]').forEach(e => e.innerHTML = T[l][e.dataset.t]);
+  document.getElementById('inside').href = T[l].insideUrl;
   const gen = document.getElementById('v-gen');
   gen.src = BASE + 'k11-gancho-terror-' + l + '.mp4'; gen.poster = BASE + 'posters/k11-gancho-terror-' + l + '.jpg';
   document.getElementById('dl-gen').href = gen.src;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>K11 TapaFugas · Videos gancho | Wylco</title>
+<title>K11 TapaFugas · Videos | Wylco</title>
 <link rel="icon" type="image/png" href="assets/logo-wylco.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -24,7 +24,10 @@ h1{font-family:var(--fd);font-weight:900;font-size:clamp(40px,7vw,68px);line-hei
 h1 em{font-style:normal;color:var(--or)}
 .sub{margin-top:12px;color:#d8d3ca;max-width:640px}
 .feat{margin-top:34px;display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:28px;align-items:center}
-.grid{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.sec{font-family:var(--fd);font-weight:900;font-size:clamp(28px,4.5vw,40px);text-transform:uppercase;margin-top:56px;border-top:1px solid #232733;padding-top:28px}
+.sec em{font-style:normal;color:var(--or)}
+.secsub{margin-top:6px;color:#d8d3ca}
+.grid{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
 .card{background:var(--card);border:1px solid #232733}
 .card h2{font-family:var(--fd);font-weight:800;font-size:20px;letter-spacing:.06em;text-transform:uppercase;padding:12px 14px 2px}
 .card p{font-size:13px;color:var(--mu);padding:0 14px 14px}
@@ -48,7 +51,11 @@ footer{margin-top:50px;color:var(--mu);font-size:13px;border-top:1px solid #2327
     <video id="v-gen" controls playsinline preload="metadata"></video>
     <div class="txt"><h2 data-t="genTitle"></h2><p data-t="genText"></p><a class="dl" id="dl-gen" download data-t="download"></a></div>
   </section>
+  <h2 class="sec" data-t="hooksTitle"></h2>
   <section class="grid" id="grid"></section>
+  <h2 class="sec" data-t="unitsTitle"></h2>
+  <p class="secsub" data-t="unitsSub"></p>
+  <section class="grid" id="grid2"></section>
   <footer>Wylco Solutions LLC · Miami, FL · K11 TapaFugas · K11 TapaFugas 2 en 1</footer>
 </div>
 <script>
@@ -64,10 +71,12 @@ const UNITS = [
   ['transporte', 'Refrigerated transport', 'Transporte refrigerado'],
 ];
 const T = {
-  es: {title: 'Videos <em>gancho</em>', sub: 'Un video corto por equipo: el problema, y la salida con K11 TapaFugas o el 2 en 1.',
-       genTitle: 'Gancho general', genText: 'El video que recorre todos los equipos.', download: 'Descargar', unit: 'Video gancho'},
-  en: {title: 'Hook <em>videos</em>', sub: 'One short video per unit: the problem, and the way out with K11 TapaFugas or the 2-in-1.',
-       genTitle: 'General hook', genText: 'The video that covers every unit.', download: 'Download', unit: 'Hook video'},
+  es: {title: 'Videos <em>K11</em>', sub: 'Los ganchos muestran el problema y la salida con K11 TapaFugas o el 2 en 1. Los videos por equipo muestran cómo actúa K11.',
+       genTitle: 'Gancho general', genText: 'El video que recorre todos los equipos.', download: 'Descargar', unit: 'Video gancho',
+       hooksTitle: 'Ganchos <em>por equipo</em>', unitsTitle: 'Videos <em>por equipo</em>', unitsSub: 'Cómo actúa K11 en cada equipo, paso a paso.', unit2: 'Video del equipo'},
+  en: {title: 'K11 <em>videos</em>', sub: 'The hooks show the problem and the way out with K11 TapaFugas or the 2-in-1. The unit videos show how K11 works.',
+       genTitle: 'General hook', genText: 'The video that covers every unit.', download: 'Download', unit: 'Hook video',
+       hooksTitle: 'Hooks <em>by unit</em>', unitsTitle: 'Videos <em>by unit</em>', unitsSub: 'How K11 works in each unit, step by step.', unit2: 'Unit video'},
 };
 function setLang(l) {
   document.documentElement.lang = l;
@@ -80,6 +89,12 @@ function setLang(l) {
     const f = 'k11-gancho-' + slug + '-' + l;
     return '<div class="card"><video controls playsinline preload="none" poster="' + BASE + 'posters/' + f + '.jpg" src="' + BASE + f + '.mp4"></video>' +
       '<h2>' + (l === 'es' ? es : en) + '</h2><p>' + T[l].unit + ' · ' + l.toUpperCase() + '</p></div>';
+  }).join('');
+  const B2 = 'assets/videos/equipos/';
+  document.getElementById('grid2').innerHTML = UNITS.map(([slug, en, es]) => {
+    const f = 'k11-' + slug + '-' + l;
+    return '<div class="card"><video controls playsinline preload="none" poster="' + B2 + 'posters/' + f + '.jpg" src="' + B2 + f + '.mp4"></video>' +
+      '<h2>' + (l === 'es' ? es : en) + '</h2><p>' + T[l].unit2 + ' · ' + l.toUpperCase() + '</p></div>';
   }).join('');
   try { history.replaceState(null, '', '?lang=' + l); } catch (e) {}
 }

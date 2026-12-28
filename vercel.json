@@ -2,6 +2,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/material-marketing-2027",
+      "destination": "/ganchos.html",
+      "permanent": false
+    },
+    {
       "source": "/k11",
       "destination": "/Materiales%20K11.html",
       "permanent": false

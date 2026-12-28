@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>K11 TapaFugas · Videos | Wylco</title>
+<title>Material Marketing Wylco 2027</title>
 <link rel="icon" type="image/png" href="assets/logo-wylco.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -61,6 +61,11 @@ footer{margin-top:50px;color:var(--mu);font-size:13px;border-top:1px solid #2327
     <video id="v-reel" controls playsinline preload="metadata"></video>
     <div class="txt"><p data-t="insideSub"></p><a class="dl" id="inside" data-t="insideBtn"></a></div>
   </section>
+  <h2 class="sec" data-t="gameTitle"></h2>
+  <section class="feat">
+    <a href="/juego"><img src="/juego/img/central-ac.jpg" alt="Wylco Leak Hunt" style="display:block;width:100%;border:1px solid #232733"></a>
+    <div class="txt"><h2>Wylco Leak Hunt</h2><p data-t="gameSub"></p><a class="dl" href="/juego" data-t="gameBtn"></a></div>
+  </section>
   <footer>Wylco Solutions LLC · Miami, FL · K11 TapaFugas · K11 TapaFugas 2 en 1</footer>
 </div>
 <script>
@@ -76,14 +81,16 @@ const UNITS = [
   ['transporte', 'Refrigerated transport', 'Transporte refrigerado'],
 ];
 const T = {
-  es: {title: 'Videos <em>K11</em>', sub: 'Los ganchos muestran el problema y la salida con K11 TapaFugas o el 2 en 1. Los videos por equipo muestran cómo actúa K11.',
+  es: {title: 'Material marketing <em>Wylco 2027</em>', sub: 'Videos, reels, el recorrido 3D y el juego de K11 TapaFugas y el 2 en 1. Los ganchos muestran el problema y la salida; los videos por equipo muestran cómo actúa K11.',
        genTitle: 'Gancho general', genText: 'El video que recorre todos los equipos.', download: 'Descargar', unit: 'Video gancho',
        hooksTitle: 'Ganchos <em>por equipo</em>', unitsTitle: 'Videos <em>por equipo</em>', unitsSub: 'Cómo actúa K11 en cada equipo, paso a paso.', unit2: 'Video del equipo',
-       insideTitle: 'Por dentro <em>del circuito</em>', insideSub: 'Un reel corto con el viaje del producto por el circuito, y el recorrido 3D interactivo para seguirlo vos mismo desde la válvula de baja hasta la microfuga.', insideBtn: 'Abrir el recorrido 3D', insideUrl: '/k11-por-dentro/'},
-  en: {title: 'K11 <em>videos</em>', sub: 'The hooks show the problem and the way out with K11 TapaFugas or the 2-in-1. The unit videos show how K11 works.',
+       insideTitle: 'Por dentro <em>del circuito</em>', insideSub: 'Un reel corto con el viaje del producto por el circuito, y el recorrido 3D interactivo para seguirlo vos mismo desde la válvula de baja hasta la microfuga.', insideBtn: 'Abrir el recorrido 3D', insideUrl: '/k11-por-dentro/',
+       gameTitle: 'El <em>juego</em>', gameSub: 'Juego 3D de capacitación: recorrés los equipos, inyectás K11 en la válvula de baja y buscás las fugas con luz UV. En inglés y español.', gameBtn: 'Jugar'},
+  en: {title: 'Wylco marketing <em>material 2027</em>', sub: 'Videos, reels, the 3D tour and the game for K11 TapaFugas and the 2-in-1. The hooks show the problem and the way out; the unit videos show how K11 works.',
        genTitle: 'General hook', genText: 'The video that covers every unit.', download: 'Download', unit: 'Hook video',
        hooksTitle: 'Hooks <em>by unit</em>', unitsTitle: 'Videos <em>by unit</em>', unitsSub: 'How K11 works in each unit, step by step.', unit2: 'Unit video',
-       insideTitle: 'Inside <em>the circuit</em>', insideSub: 'A short reel of the product\'s trip through the circuit, and the interactive 3D tour to follow it yourself from the low-side valve to the micro-leak.', insideBtn: 'Open the 3D tour', insideUrl: '/k11-inside/'},
+       insideTitle: 'Inside <em>the circuit</em>', insideSub: 'A short reel of the product\'s trip through the circuit, and the interactive 3D tour to follow it yourself from the low-side valve to the micro-leak.', insideBtn: 'Open the 3D tour', insideUrl: '/k11-inside/',
+       gameTitle: 'The <em>game</em>', gameSub: '3D training game: walk around the units, inject K11 at the low-side valve and find the leaks with UV light. In English and Spanish.', gameBtn: 'Play'},
 };
 function setLang(l) {
   document.documentElement.lang = l;

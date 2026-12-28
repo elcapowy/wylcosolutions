@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>K11 TapaFugas · Videos | Wylco</title>
+<link rel="icon" type="image/png" href="assets/logo-wylco.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1117;--or:#D4541A;--cr:#F5F0E8;--mu:#9a958c;--card:#171a22;--fd:'Barlow Condensed',sans-serif;--fb:'DM Sans',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--cr);font-family:var(--fb);line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cr)}
+.brand img{width:38px;height:38px}
+.brand b{font-family:var(--fd);font-weight:900;font-size:24px;letter-spacing:.14em}
+.lang{display:flex;border:1px solid #2a2e38}
+.lang button{background:none;border:0;color:var(--mu);font-family:var(--fd);font-weight:800;font-size:15px;letter-spacing:.1em;padding:8px 16px;cursor:pointer}
+.lang button.on{background:var(--or);color:#fff}
+h1{font-family:var(--fd);font-weight:900;font-size:clamp(40px,7vw,68px);line-height:.92;text-transform:uppercase;margin-top:34px}
+h1 em{font-style:normal;color:var(--or)}
+.sub{margin-top:12px;color:#d8d3ca;max-width:640px}
+.feat{margin-top:34px;display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:28px;align-items:center}
+.sec{font-family:var(--fd);font-weight:900;font-size:clamp(28px,4.5vw,40px);text-transform:uppercase;margin-top:56px;border-top:1px solid #232733;padding-top:28px}
+.sec em{font-style:normal;color:var(--or)}
+.secsub{margin-top:6px;color:#d8d3ca}
+.grid{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid #232733}
+.card h2{font-family:var(--fd);font-weight:800;font-size:20px;letter-spacing:.06em;text-transform:uppercase;padding:12px 14px 2px}
+.card p{font-size:13px;color:var(--mu);padding:0 14px 14px}
+video{display:block;width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
+.feat .txt h2{font-family:var(--fd);font-weight:900;font-size:34px;text-transform:uppercase;line-height:1}
+.feat .txt p{margin-top:10px;color:#d8d3ca}
+.dl{display:inline-block;margin-top:16px;padding:11px 18px;background:var(--or);color:#fff;text-decoration:none;font-family:var(--fd);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+footer{margin-top:50px;color:var(--mu);font-size:13px;border-top:1px solid #232733;padding-top:18px}
+@media(max-width:700px){.feat{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/"><img src="assets/logo-wylco.png" alt="Wylco"><b>WYLCO</b></a>
+    <div class="lang"><button data-l="es">ES</button><button data-l="en">EN</button></div>
+  </header>
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+  <section class="feat">
+    <video id="v-gen" controls playsinline preload="metadata"></video>
+    <div class="txt"><h2 data-t="genTitle"></h2><p data-t="genText"></p><a class="dl" id="dl-gen" download data-t="download"></a></div>
+  </section>
+  <h2 class="sec" data-t="hooksTitle"></h2>
+  <section class="grid" id="grid"></section>
+  <h2 class="sec" data-t="unitsTitle"></h2>
+  <p class="secsub" data-t="unitsSub"></p>
+  <section class="grid" id="grid2"></section>
+  <h2 class="sec" data-t="insideTitle"></h2>
+  <section class="feat">
+    <video id="v-reel" controls playsinline preload="metadata"></video>
+    <div class="txt"><p data-t="insideSub"></p><a class="dl" id="inside" data-t="insideBtn"></a></div>
+  </section>
+  <footer>Wylco Solutions LLC · Miami, FL · K11 TapaFugas · K11 TapaFugas 2 en 1</footer>
+</div>
+<script>
+const BASE = 'assets/videos/ganchos/';
+const UNITS = [
+  ['central-ac', 'Central AC', 'Central AC'],
+  ['heat-pump', 'Heat pump', 'Bomba de calor'],
+  ['rooftop', 'Rooftop', 'Rooftop'],
+  ['window-ac', 'Window AC', 'Aire de ventana'],
+  ['reach-in', 'Reach-in cooler', 'Heladera exhibidora'],
+  ['walk-in', 'Walk-in cooler', 'Cámara frigorífica'],
+  ['ice-machine', 'Ice machine', 'Máquina de hielo'],
+  ['transporte', 'Refrigerated transport', 'Transporte refrigerado'],
+];
+const T = {
+  es: {title: 'Videos <em>K11</em>', sub: 'Los ganchos muestran el problema y la salida con K11 TapaFugas o el 2 en 1. Los videos por equipo muestran cómo actúa K11.',
+       genTitle: 'Gancho general', genText: 'El video que recorre todos los equipos.', download: 'Descargar', unit: 'Video gancho',
+       hooksTitle: 'Ganchos <em>por equipo</em>', unitsTitle: 'Videos <em>por equipo</em>', unitsSub: 'Cómo actúa K11 en cada equipo, paso a paso.', unit2: 'Video del equipo',
+       insideTitle: 'Por dentro <em>del circuito</em>', insideSub: 'Un reel corto con el viaje del producto por el circuito, y el recorrido 3D interactivo para seguirlo vos mismo desde la válvula de baja hasta la microfuga.', insideBtn: 'Abrir el recorrido 3D', insideUrl: '/k11-por-dentro/'},
+  en: {title: 'K11 <em>videos</em>', sub: 'The hooks show the problem and the way out with K11 TapaFugas or the 2-in-1. The unit videos show how K11 works.',
+       genTitle: 'General hook', genText: 'The video that covers every unit.', download: 'Download', unit: 'Hook video',
+       hooksTitle: 'Hooks <em>by unit</em>', unitsTitle: 'Videos <em>by unit</em>', unitsSub: 'How K11 works in each unit, step by step.', unit2: 'Unit video',
+       insideTitle: 'Inside <em>the circuit</em>', insideSub: 'A short reel of the product\'s trip through the circuit, and the interactive 3D tour to follow it yourself from the low-side valve to the micro-leak.', insideBtn: 'Open the 3D tour', insideUrl: '/k11-inside/'},
+};
+function setLang(l) {
+  document.documentElement.lang = l;
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  document.querySelectorAll('[data-t]').forEach(e => e.innerHTML = T[l][e.dataset.t]);
+  document.getElementById('inside').href = T[l].insideUrl;
+  const reel = document.getElementById('v-reel');
+  reel.src = 'assets/videos/reels/k11-reel-por-dentro-' + l + '.mp4'; reel.poster = 'assets/videos/reels/posters/k11-reel-por-dentro-' + l + '.jpg';
+  const gen = document.getElementById('v-gen');
+  gen.src = BASE + 'k11-gancho-terror-' + l + '.mp4'; gen.poster = BASE + 'posters/k11-gancho-terror-' + l + '.jpg';
+  document.getElementById('dl-gen').href = gen.src;
+  document.getElementById('grid').innerHTML = UNITS.map(([slug, en, es]) => {
+    const f = 'k11-gancho-' + slug + '-' + l;
+    return '<div class="card"><video controls playsinline preload="none" poster="' + BASE + 'posters/' + f + '.jpg" src="' + BASE + f + '.mp4"></video>' +
+      '<h2>' + (l === 'es' ? es : en) + '</h2><p>' + T[l].unit + ' · ' + l.toUpperCase() + '</p></div>';
+  }).join('');
+  const B2 = 'assets/videos/equipos/';
+  document.getElementById('grid2').innerHTML = UNITS.map(([slug, en, es]) => {
+    const f = 'k11-' + slug + '-' + l;
+    return '<div class="card"><video controls playsinline preload="none" poster="' + B2 + 'posters/' + f + '.jpg" src="' + B2 + f + '.mp4"></video>' +
+      '<h2>' + (l === 'es' ? es : en) + '</h2><p>' + T[l].unit2 + ' · ' + l.toUpperCase() + '</p></div>';
+  }).join('');
+  try { history.replaceState(null, '', '?lang=' + l); } catch (e) {}
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+const q = new URLSearchParams(location.search).get('lang');
+setLang(q === 'en' ? 'en' : 'es');
+</script>
+</body>
+</html>

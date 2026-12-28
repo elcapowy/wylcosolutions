@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wylco: K11 2-in-1, inside the circuit</title>
+<meta name="claude:search" content="Scrolling 3D explainer from Wylco Solutions on applying the K11 TapaFugas 2-in-1 leak sealant in a refrigeration system. The whole circuit comes apart piece by piece, then you follow the product: syringe, adapter, low-side port, injection, travel with the oil, sealing a micro-leak and the UV check. Includes a first-person ride inside the tubing, a dose calculator in tons and BTU/h, action times and compatibility.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<style>
+:root{color-scheme:light;--bg:#F5F0E8;--ink:#0F1117;--mute:#57534c;--blue:#b3400f;--rule:#d8cfc0;--paper:#e9e2d6;--chip:rgba(255,253,249,.95)}
+body.uv{--bg:#0F1117;--ink:#F5F0E8;--mute:#b8b2a8;--blue:#ff9a66;--rule:#363844;--paper:#0b0b14;--chip:rgba(22,23,34,.94)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip;transition:background .7s,color .7s}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(36px,4.5vw,52px)}h2{font-size:clamp(28px,3vw,38px)}
+p{margin:0 0 1em;max-width:62ch}a{color:var(--blue)}button,input{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 3.4vw;padding-inline:max(4vw,40px) 20px}
+.stage{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;height:100svh;padding-block:18px;display:flex}
+.frame{position:relative;flex:1;overflow:hidden;background:var(--paper);border-radius:18px;transition:background .7s;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.frame.held{cursor:grabbing}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+#ov{position:absolute;inset:0;pointer-events:none}#ov svg{position:absolute;inset:0;width:100%;height:100%}
+#ov line{stroke:var(--blue)}#ov circle{fill:var(--blue);stroke:var(--paper);stroke-width:1.4}
+#ov span{position:absolute;left:0;top:0;white-space:nowrap;color:var(--blue);font-weight:500;font-size:14px;line-height:1.25;background:var(--chip);padding:4px 9px;border-radius:5px}
+#ov span,#ov g{transition:opacity .3s}
+.ctl{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:12px;min-height:48px;padding:2px 16px 2px 2px;background:var(--chip);border:1px solid var(--rule);border-radius:99px;font-size:15px;white-space:nowrap;cursor:default}
+.ctl.on{display:flex}.ctl button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:var(--blue);color:var(--bg);font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}
+.ctl label{display:flex;align-items:center;gap:10px;padding-left:14px}.ctl input{width:clamp(90px,14vw,170px);height:44px;accent-color:var(--blue)}.ctl output{font-variant-numeric:tabular-nums}
+.frame.pov::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 90px 8px rgba(60,200,30,.34)}
+#hud{position:absolute;left:14px;top:14px;z-index:2;max-width:min(360px,80%);padding:10px 14px;border-radius:10px;background:rgba(8,14,20,.74);color:#fff;font-size:15px;line-height:1.35;pointer-events:none}#hud b{display:block;font:700 21px/1.15 "Barlow Semi Condensed",sans-serif;margin-bottom:2px}#hud[hidden],#map[hidden]{display:none}
+#map{position:absolute;left:14px;bottom:76px;z-index:2;width:clamp(210px,50%,330px);aspect-ratio:32/21;box-shadow:0 6px 26px rgba(0,0,0,.35);background:var(--paper);border-radius:10px;pointer-events:none}
+#tip{position:absolute;left:14px;top:14px;color:var(--mute);font-size:14px;transition:opacity .4s}
+.text{grid-column:1;grid-row:1}
+.ch{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:12vh}
+.brand{display:flex;align-items:center;gap:12px;font:700 21px/1 "Barlow Semi Condensed",sans-serif;margin-bottom:28px}.brand img{width:46px;height:46px}
+.part{border-bottom:1.5px dotted var(--blue);cursor:default;transition:color .2s}.part.on,.part:hover{color:var(--blue)}
+.jobs{list-style:none;margin:0 0 20px;padding:0;max-width:62ch}.jobs li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--rule);line-height:1.4}.jobs b{font-weight:600}
+.note{color:var(--mute);font-size:15.5px}
+.toc{position:fixed;left:10px;top:50%;transform:translateY(-50%);margin:0;padding:0;list-style:none;z-index:9}.toc a{display:block;width:26px;height:16px;position:relative}.toc a::before{content:"";position:absolute;left:0;top:7px;height:2px;width:9px;background:var(--rule);transition:width .25s,background .25s}.toc a.on::before{width:20px;background:var(--blue)}.toc a:hover::before{width:20px;background:var(--ink)}
+.toc span{position:absolute;left:28px;top:-6px;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none}.toc a:hover span,.toc a:focus-visible span{opacity:1}
+@media(min-width:900px){.ch.tall{min-height:230vh;justify-content:flex-start;padding:0}.ch.tall>div{position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center}}
+@media(max-width:899px){.wrap{display:block;padding:0}.toc{display:none}.stage{height:54vh;height:54svh;z-index:5;background:var(--bg);padding:8px 10px;transition:background .7s}.text{padding-inline:18px}.ch{min-height:auto;padding-block:5svh 30svh}.ch:first-child{padding-top:3svh}.ch.tall{padding-bottom:46svh}#ov span{font-size:13px;padding:3px 6px}.ctl{bottom:8px}#hud{left:8px;top:8px;font-size:14px;padding:8px 11px}#hud b{font-size:18px}#map{left:8px;bottom:64px;width:56%}.jobs li{grid-template-columns:118px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="stage"><div class="frame" tabindex="0" role="group" aria-label="3D model of the step in the text. Drag or use the arrow keys to turn it; plus and minus to zoom.">
+ <canvas id="gl"></canvas><div id="ov" aria-hidden="true"></div><div id="tip">Loading the model…</div>
+ <div class="ctl" data-for="inyeccion"><button id="push" type="button">Hold to inject</button><output id="ml">0.0 ml</output></div>
+ <div class="ctl" data-for="recorrido"><button id="pz" type="button">Pause</button><label for="spd">Speed <input id="spd" type="range" min="0" max="100" value="50"></label></div>
+ <div id="hud" hidden><b id="hs"></b><span id="ht"></span></div><canvas id="map" width="640" height="420" hidden aria-hidden="true"></canvas>
+ <div class="ctl" data-for="viaje"><button id="vz" type="button">Pause</button><label for="vp">Position <input id="vp" type="range" min="0" max="1000" value="0"></label></div>
+ <div class="ctl" data-for="microfuga"><label for="sl">Sealing <input id="sl" type="range" min="0" max="100" value="0"></label><output id="slo">Leaking</output></div>
+ <div class="ctl" data-for="uv"><button id="uvb" type="button">See it in normal light</button><output id="uvo">UV light</output></div>
+ <div class="ctl" data-for="verificar"><button id="cln" type="button">Wipe the spots</button><output id="clo">Two spots glow</output></div>
+</div></div>
+<div class="text">
+ <section class="ch" data-plate="sistema" data-n="The system"><div class="brand"><img src="/k11-inside/img/wylco.png" alt="">Wylco Solutions</div><h1>K11 2-in-1, inside the circuit</h1>
+  <p>A refrigeration system can lose charge through a pinhole nobody can see. K11 TapaFugas 2-in-1 is a 10&nbsp;ml syringe that does two jobs in one application: it seals micro-leaks, and it leaves a fluorescent mark wherever refrigerant has escaped.</p><p>Follow it all the way, from the low-side port where it goes in to the pinhole where it works.</p></section>
+ <section class="ch tall" data-plate="despiece" data-n="The circuit, piece by piece"><h2>One closed loop, a lot of joints</h2>
+  <p>Refrigerant keeps going around the same path. Every braze, nut and return bend along it is a place that can leak.</p><ol class="jobs"><li><b><span class="part" data-part="comp" tabindex="0">Compressor</span></b><span>Moves the gas and carries some of its oil into the circuit.</span></li><li><b><span class="part" data-part="cond" tabindex="0">Condenser</span></b><span>Rejects heat and turns the gas into liquid.</span></li><li><b><span class="part" data-part="drier" tabindex="0">Filter drier</span></b><span>Holds back moisture and debris.</span></li><li><b><span class="part" data-part="sight" tabindex="0">Sight glass</span></b><span>Shows the liquid, and whether it arrives with bubbles.</span></li><li><b><span class="part" data-part="txv" tabindex="0">Expansion valve</span></b><span>Drops the pressure and meters what enters the evaporator.</span></li><li><b><span class="part" data-part="evap" tabindex="0">Evaporator</span></b><span>Picks up heat from the cooler or cabinet.</span></li><li><b><span class="part" data-part="suc" tabindex="0">Suction line</span></b><span>Returns cold gas to the compressor. The <span class="part" data-part="valve" tabindex="0">service port</span> is here.</span></li></ol></section>
+ <section class="ch" data-plate="jeringa" data-n="The syringe"><h2>Two functions in 10&nbsp;ml</h2>
+  <p>The <span class="part" data-part="jer" tabindex="0">syringe</span> holds the sealant and the fluorescent tracer already mixed. It is medical-type, with an ISO&nbsp;594 luer-lock tip: it threads on instead of pushing on.</p><p>The product contains no polymers and no solvents. According to K11, it does not clog capillary tubes or expansion valves, and does not harm the compressor or digital manifolds.</p><p class="note">One syringe covers up to 3 tons, or 36,000&nbsp;BTU/h.</p></section>
+ <section class="ch" data-plate="conector" data-n="The K11 adapter"><h2>The adapter that keeps gas from coming back</h2>
+  <p>The syringe does not go straight onto the port. The <span class="part" data-part="conn" tabindex="0">K11 anti-backflow adapter</span> threads in between, with a 1/4"&nbsp;SAE female connection.</p><p>Inside is a check valve. Push, and the product goes through; stop pushing, and the valve closes so system pressure does not come out through the syringe.</p><p class="note">The adapter is sold separately, so check that you have one before the call. The interior shown here is illustrative.</p></section>
+ <section class="ch" data-plate="conexion" data-n="The connection"><h2>Always on the low side</h2>
+  <p>The adapter goes on the <span class="part" data-part="valve" tabindex="0">low-side service port</span>, on the <span class="part" data-part="suc" tabindex="0">suction line</span>. Then the syringe threads onto the adapter.</p><p>The K11 data sheet covers three starting points: a charged system, one with no pressure, or one under vacuum. What comes next is different for each, so know which one you have first.</p></section>
+ <section class="ch" data-plate="inyeccion" data-n="The injection"><h2>Slowly, all the way in</h2>
+  <p>Apply the full 10&nbsp;ml slowly. Hold the button under the model and watch the product enter the line.</p><p>When it is empty, remove the syringe and the adapter. If the system was under vacuum or had no pressure, continue with the evacuation and charge the equipment manufacturer calls for.</p><p class="note">On a charged system, follow the K11 data sheet for lowering pressure before you inject.</p></section>
+ <section class="ch" data-plate="recorrido" data-n="The trip"><h2>It travels with the oil through the whole circuit</h2>
+  <p>The product, in green, mixes with the oil, and the refrigerant spreads it: out of the compressor as hot gas, across the <span class="part" data-part="cond" tabindex="0">condenser</span>, through the drier as liquid, and back cold from the <span class="part" data-part="evap" tabindex="0">evaporator</span>.</p><p>That is why you do not need to know where the leak is to apply it. With an oil separator or long line sets it takes longer to get everywhere, and the dose needs special attention.</p></section>
+ <section class="ch" data-plate="viaje" data-n="The product's view"><h2>Now, from the inside</h2>
+  <p>Ride along with the product. You go in at the low-side port with the other green droplets, and the refrigerant carries you around the whole circuit in about a minute.</p>
+  <p>The compressor squeezes and heats you. In the condenser the gas turns to liquid; you cross the drier and the sight glass, then squeeze through the expansion valve. The other side is cold, and in an evaporator bend there is a point of light: the micro-leak.</p>
+  <p class="note">Drag to look around. The map shows where you are, and the bar takes you to any stretch. Interior is illustrative, not to scale.</p></section>
+ <section class="ch" data-plate="aceite" data-n="The oil"><h2>It stays in the sump</h2>
+  <p>Part of the product remains in the <span class="part" data-part="oil" tabindex="0">compressor oil</span>. According to the data sheet, it stays active for as long as that oil is not changed.</p><p>Change the oil and the sealant and tracer leave with it, so it has to be applied again. Write that on the unit's service tag. It is compatible with mineral, POE, PAG and alkylbenzene oils.</p></section>
+ <section class="ch" data-plate="expansion" data-n="The expansion valve"><h2>The tightest passage</h2>
+  <p>The <span class="part" data-part="txv" tabindex="0">expansion valve</span>, or the cap tube on small equipment, is the first worry when anyone mentions sealants. Because the product is polymer-free, K11 states that it clogs neither.</p><p>Take a look at the flare nut on the outlet. You will see it again shortly, in a different light.</p></section>
+ <section class="ch" data-plate="microfuga" data-n="The micro-leak"><h2>At the pinhole</h2>
+  <p>This is a cut through the copper wall, greatly enlarged. Refrigerant, in blue, escapes through the <span class="part" data-part="gas" tabindex="0">pinhole</span>. The <span class="part" data-part="plug" tabindex="0">product</span> arrives with the oil, builds up in the gap and closes it.</p><p>Move the sealing control to see it. In a real system it is not instant: up to 24&nbsp;hours on small systems, up to 72 on medium ones, and 7 to 14&nbsp;days on large ones.</p><p class="note">Not to scale. It shows the idea, not the chemistry.</p></section>
+ <section class="ch" data-plate="uv" data-n="The UV light"><h2>Under UV, the leak gives itself away</h2>
+  <p>Darken the space and go over joints, bends and brazes with a UV or violet flashlight. Where refrigerant got out, tracer stayed behind, and it glows.</p><p>Two spots show up here: a small one on an <span class="part" data-part="evap" tabindex="0">evaporator return bend</span> and a heavier one on the <span class="part" data-part="txv" tabindex="0">flare nut</span>. Switch to normal light: without the lamp you see neither.</p></section>
+ <section class="ch" data-plate="verificar" data-n="The check"><h2>Wipe it and look again</h2>
+  <p>A glow tells you where gas got out, not whether it still is. Clean the spots with neutral detergent and check them again later.</p><ul class="jobs"><li><b>Stays dark</b><span>It was a micro-leak, and it is sealed.</span></li><li><b>Glows again</b><span>The sealant cannot close this one. It needs a mechanical repair or a new part.</span></li></ul><p>That is the point of having both functions together: what it does not seal, it shows you.</p></section>
+ <section class="ch" data-plate="cierre" data-n="The system, once more"><h2>A system that is marked for the next visit</h2>
+  <p>With the job done, the circuit looks the way it did at the start. The difference is inside: until the oil is changed, the product is still there, and the next check starts with a flashlight.</p><p>Below: the dose, the waiting times, and when to repair first.</p></section>
+</div>
+</main>
+<style>
+.band{padding:clamp(48px,7vw,88px) max(4vw,18px)}.in{max-width:1180px;margin:0 auto}
+.dose{background:#0F1117;color:#F5F0E8}.dose .big{color:#f0713a}.go{background:#0F1117;color:#F5F0E8}.go a{color:#ff9a66}.go .in{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between}.go h2{margin:0}.go p{margin:0;font-size:19px}.dose .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5vw;align-items:center}
+.dose label{display:block;font-weight:600}.dose input{width:100%;height:44px;accent-color:#D4541A}.big{font:700 clamp(44px,6vw,68px)/1 "Barlow Semi Condensed",sans-serif;margin:14px 0 6px}
+.box{display:flex;gap:14px;align-items:flex-end;justify-content:center;min-height:330px}.box img{height:330px;width:auto;max-width:30%;object-fit:contain}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin-top:26px}.three>div{border-top:3px solid var(--blue);padding-top:14px}.three h3{font:700 23px/1.15 "Barlow Semi Condensed",sans-serif;margin:0 0 6px}
+.time{margin-top:26px}.time div{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px;margin-bottom:10px}.time i{display:block;font-style:normal;font-weight:600;background:#f3b795;border-radius:4px;padding:9px 12px;white-space:nowrap;min-width:max-content}
+.cmp{width:100%;border-collapse:collapse;margin-top:18px}.cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px 20px 12px 0;border-bottom:1px solid var(--rule)}.cmp th{width:30%;font-weight:600}
+footer{padding:28px max(4vw,18px) 40px;color:var(--mute);font-size:14.5px}footer p{max-width:90ch;margin:0 auto}
+@media(max-width:760px){.dose .in,.three{grid-template-columns:minmax(0,1fr)}.three{gap:24px}.time div{grid-template-columns:92px minmax(0,1fr)}.box,.box img{min-height:0;height:250px}}
+</style>
+<section class="band dose" id="dose" data-n="Dose"><div class="in"><div><h2>How many syringes</h2>
+ <p>One 10&nbsp;ml syringe for every 3 tons of system capacity.</p>
+ <label for="tr">System capacity</label><input id="tr" type="range" min="0.5" max="9" step="0.5" value="3">
+ <div class="big" id="trn"></div><p id="tre"></p></div><div class="box" id="boxes" aria-hidden="true"></div></div></section>
+<section class="band" id="leak" data-n="Which leak"><div class="in"><h2>First, how big is the leak?</h2>
+ <p>A practical guide is how long the system takes to lose its charge.</p>
+ <div class="three"><div><h3>More than 30 days</h3>Micro-leak. This is the job the product is made for.</div><div><h3>15 to 30 days</h3>Medium leak. The tracer helps you find it; sealing is not assured.</div><div><h3>Less than 15 days</h3>Large leak. Find it and repair it; sealant is not a substitute.</div></div></div></section>
+<section class="band" id="times" data-n="Times" style="padding-top:0"><div class="in"><h2>How long to wait before checking</h2>
+ <div class="time"><div><b>Small</b><i style="width:12%">Up to 24 h</i></div><div><b>Medium</b><i style="width:26%">Up to 72 h</i></div><div><b>Large</b><i style="width:100%">7 to 14 days</i></div></div></div></section>
+<section class="band" id="fits" data-n="Compatibility" style="padding-top:0"><div class="in"><h2>What it works with</h2>
+ <table class="cmp"><tbody>
+ <tr><th>Refrigerants</th><td>HFC, HCFC, CFC and HFO, including R-410A. Also R-290.</td></tr>
+ <tr><th>Oils</th><td>Mineral, POE, PAG and alkylbenzene (AB).</td></tr>
+ <tr><th>Do not use in</th><td>Ammonia (R-717) systems.</td></tr>
+ <tr><th>Ask us first</th><td>CO₂ (R-744), oil separators, long line sets or more than 9 tons.</td></tr>
+ <tr><th>Flammables</th><td>With R-290 and other flammable refrigerants: ventilate, remove ignition sources and use tools rated for them.</td></tr>
+ <tr><th>Protection</th><td>Gloves and safety glasses when connecting and disconnecting. UV-blocking glasses with the lamp.</td></tr>
+ </tbody></table></div></section>
+<section class="band go" id="contact" data-n="Contact"><div class="in"><h2>Questions about a system?</h2><p><a href="https://www.wylcosolutions.com">www.wylcosolutions.com</a><br><a href="mailto:info@wylcosolutions.com">info@wylcosolutions.com</a></p></div></section>
+<footer style="padding-top:32px"><p>Product data: K11 technical data sheet (K11DOCS_0006-ES/25) and k11america.com. Leak classes, R-290 and ammonia: Wylco Solutions. For qualified HVAC-R technicians; in the US, opening a refrigerant circuit requires EPA Section 608 certification. The equipment manufacturer's instructions and the current data sheet always apply. The 3D model is illustrative.</p></footer>
+<nav aria-label="Sections"><ol class="toc" id="toc"></ol></nav>
+<script type="module" src="/k11-inside/page.js"></script>
+</body></html>

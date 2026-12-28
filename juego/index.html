@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Wylco Leak Hunt</title>
+<meta name="claude:search" content="Wylco Leak Hunt, a 3D first-person HVAC-R training game in English and Spanish built on the K11 TapaFugas 2-in-1 video series. The player walks around eleven units (central AC, heat pump, ice machine, reach-in cooler, rooftop unit, reefer trailer, walk-in cooler and window AC), injects K11 at the low-side valve, then scans with a UV light to find the glowing leaks. Dark studio set with orange accents, a unit picker with stills from the videos, touch controls for phones. Similar to a technician training simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--o:#D4541A;--o2:#ef7a43;--cream:#F5F0E8;--bg:#0F1117;--mute:#b3ada4;--panel:rgba(15,17,23,.84);--line:#2b2f3a;--uv:#9a5cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--cream);font:16px/1.5 'Inter',system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.hd{font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.01em}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;gap:8px;align-items:center;pointer-events:none}
+#hud>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:600;font-size:15px}
+#hLvl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:auto}
+#hTime{font-variant-numeric:tabular-nums}
+#hScore{color:var(--o2);font-weight:800;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+#bMenu{pointer-events:auto;background:var(--panel);color:var(--cream);border:1px solid var(--line);border-radius:10px;height:36px;padding:0 12px;font:700 14px 'Inter',sans-serif;cursor:pointer}
+#steps{position:fixed;top:calc(56px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));display:flex;flex-wrap:nowrap;gap:5px;pointer-events:none;overflow:hidden}
+#steps span{white-space:nowrap;flex:none}@media(max-width:820px){#steps span:not(.now) .sl{display:none}}
+#steps span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--mute)}
+#steps span.now{border-color:var(--o);color:var(--cream);background:#3a1d10}
+#steps span.ok{color:#9be37a;border-color:#3d6b2a}
+#cross{position:fixed;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;pointer-events:none}
+#cross circle{fill:none}
+#cross .dot{fill:#fff;stroke:#000;stroke-width:.6}
+#cross.on .dot{fill:#e4ff3a}
+#cross .pr{stroke:var(--o);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:24px 24px}
+#prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));width:max-content;max-width:min(560px,80vw);text-align:center;background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-size:15px;pointer-events:none}
+#prompt:empty{display:none}
+#msg{position:fixed;left:50%;top:calc(98px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:86vw;background:#2a160c;border:1px solid var(--o);color:var(--cream);padding:8px 14px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#msg.show{opacity:1}
+#msg{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-left:38px!important;text-align:left}
+#msg::before{content:'i';position:absolute;left:9px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:#3a8ee0;color:#fff;font:800 13px/22px 'Inter',sans-serif;text-align:center}
+#msg[data-k=ok]::before{content:'✓';background:#3d8b2a}#msg[data-k=bad]{border-color:#c4372b}#msg[data-k=bad]::before{content:'!';background:#c4372b}#msg[data-k=star]::before{content:'★';background:var(--o)}
+#arrow{position:fixed;left:-17px;top:-17px;width:34px;height:34px;display:none;pointer-events:none;z-index:4}#arrow.show{display:block}
+#arrow i{position:absolute;left:5px;top:7px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid var(--o);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.bigbtn #tools{transform:scale(1.2);transform-origin:100% 100%}.bigbtn #joy{transform:scale(1.15);transform-origin:0 100%}
+#pop{position:fixed;left:50%;top:40%;transform:translate(-50%,0);font:700 32px 'Oswald',sans-serif;color:var(--o2);opacity:0;pointer-events:none;text-shadow:0 2px 8px #000}
+#pop.neg{color:#ff6b55}
+#pop.go{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,12px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-44px)}}
+#tools{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:64px 64px;gap:10px}
+#tools small{white-space:nowrap;overflow:hidden;max-width:100%;font-size:10px!important;letter-spacing:-.2px}
+#tools button{touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+#bUV,#bK{height:64px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--cream);font:800 15px 'Inter',sans-serif;line-height:1.1;padding:0}
+#bUV small,#bK small{display:block;font-weight:600;font-size:11px;color:var(--mute)}
+#bUV.on{border-color:var(--uv);background:#2a1850;color:#e2d1ff}
+#bK.on{border-color:var(--o);background:#3a1d10;color:#ffd9c4}
+#bAct{grid-column:1/3;height:72px;border-radius:36px;background:var(--o);color:#fff;font:700 20px 'Oswald',sans-serif;text-transform:uppercase;border:0}
+#bAct.down{filter:brightness(.82);transform:scale(.97)}
+#joy{display:none;position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.06);border:2px solid rgba(245,240,232,.22);touch-action:none}
+.touch #joy{display:block}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(212,84,26,.85);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:rgba(9,10,14,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:auto}
+.ov.show{display:flex}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;background:#151821;border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;touch-action:pan-y}
+.card.wide{width:min(980px,100%)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px}
+.brand b{font:700 18px 'Oswald',sans-serif;text-transform:uppercase;color:var(--mute)}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang button{background:transparent;color:var(--mute);border:0;padding:6px 12px;font:700 14px 'Inter',sans-serif;cursor:pointer;min-height:36px}
+.lang button.on{background:var(--o);color:#fff}
+h1,h2{line-height:1.02;margin:14px 0 8px;font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,56px)}
+h1 em{font-style:normal;color:var(--o)}
+h2{font-size:clamp(30px,5.5vw,44px);color:var(--o2)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.prod{display:flex;gap:10px;align-items:flex-end}
+.prod img{height:150px;width:auto;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+p{margin:8px 0}
+ol{padding-left:22px;margin:10px 0}
+li{margin:5px 0}
+li b{color:var(--o2)}
+.ctl{color:var(--mute);font-size:14px}
+.touch .desk,body:not(.touch) .mob{display:none}
+.card button.main,.card button.alt{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--o);color:#fff;font:700 20px 'Oswald',sans-serif;text-transform:uppercase;margin-top:12px;cursor:pointer}
+.card button.alt{background:transparent;color:var(--cream);border:2px solid var(--line);margin-top:8px;font:700 16px 'Inter',sans-serif;text-transform:none;min-height:46px}
+h3.sec{margin:16px 0 8px;font:700 15px 'Inter',sans-serif;color:var(--o);text-transform:uppercase;letter-spacing:.06em}
+ol.how{list-style:none;margin:0;padding:0;display:grid;gap:8px}ol.how li{display:flex;align-items:center;gap:10px;background:#1d212c;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+ol.how .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--o);color:#fff;font:800 15px 'Inter',sans-serif;display:flex;align-items:center;justify-content:center}
+ol.how div{flex:1;min-width:0}ol.how b{display:block;font-size:15px;color:var(--cream)}ol.how small{display:block;font-size:13px;line-height:1.35;color:var(--mute);margin-top:2px}
+ol.how i{flex:none;font-style:normal;font:800 11px 'Inter',sans-serif;color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#262b37}
+.dosebox{margin-top:12px;background:#1d212c;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.dosebox>b{display:block;font-size:13px;color:var(--o);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.dg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 4px;text-align:center}.dg span{font-size:11px;color:var(--mute)}.dg b{font-size:13px;color:var(--cream)}
+ul.also{margin:12px 0 0;padding-left:18px;color:var(--mute);font-size:13px;line-height:1.45}ul.also li{margin:2px 0}
+#hBox{display:block;margin-top:3px;color:#ffd29a;font-size:12px;font-weight:800}
+.stars{font-style:normal;color:#3a3f4a;letter-spacing:2px}.stars b{color:var(--o);font-weight:inherit}.stars.big{font-size:38px;letter-spacing:6px;margin-top:4px}.starsh{display:block;color:var(--mute);font-size:12px}
+.eq em.stars{display:block;font-size:15px;margin-top:2px}
+.achs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.achs span{background:#3a1d10;border:1px solid var(--o);color:var(--cream);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.rk{margin-top:10px}.rk label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.rk div{display:flex;gap:10px;align-items:center}
+.rk input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:#0f1117;color:var(--cream);font:600 16px 'Inter',sans-serif;padding:0 12px}.rk span{font-size:13px;color:var(--o2);font-weight:700;white-space:nowrap}
+.rklist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.rklist li{display:flex;align-items:center;gap:10px;background:#1d212c;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.rklist li i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#262b37;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}.rklist li:first-child i{background:var(--o)}
+.rklist span{flex:1;min-width:0;font-weight:700}.rklist small{display:block;font-weight:500;color:var(--mute);font-size:12px}.rklist b{font:700 20px 'Oswald',sans-serif;color:var(--o2)}.rklist .none{color:var(--mute)}
+.achgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.achgrid div{background:#16191f;border:1px solid var(--line);border-radius:12px;padding:8px 10px;opacity:.5}.achgrid div.on{opacity:1;border-color:var(--o);background:#2a160c}
+.achgrid b{display:block;font-size:14px}.achgrid span{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+#prompt.tut{border-color:var(--o);background:#2a160c}#prompt.tut::before{content:attr(data-h);display:block;font-size:11px;font-weight:800;color:var(--o);letter-spacing:.06em;margin-bottom:2px}
+#tools button.pulse,#bAct.pulse{animation:pls 1s ease-in-out infinite}@keyframes pls{0%,100%{box-shadow:0 0 0 0 rgba(212,84,26,.0)}50%{box-shadow:0 0 0 7px rgba(212,84,26,.55)}}
+.quiz{margin-top:12px;background:#1d212c;border:1px solid var(--line);border-radius:12px;padding:10px}.quiz>b{display:block;font-size:12px;color:var(--o);text-transform:uppercase;letter-spacing:.05em}.quiz p{margin:6px 0 8px;font-weight:700}
+#qA{display:grid;gap:6px}#qA button{text-align:left;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#262b37;color:var(--cream);font:600 14px 'Inter',sans-serif;padding:8px 10px;cursor:pointer}#qA button.ok{border-color:#3d8b2a;background:#173016}#qA button.bad{border-color:#c4372b;background:#3a1512}
+#qR{display:block;margin-top:6px;color:var(--mute);font-size:13px}
+.set{margin:10px 0}.set label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}.rng{display:flex;align-items:center;gap:10px}.rng input{flex:1;accent-color:#D4541A}.rng b{width:44px;text-align:right}
+.tog{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:#D4541A;flex:none}
+.certimg{display:block;width:100%;border-radius:10px;border:1px solid var(--line);background:#0F1117;aspect-ratio:16/9}
+small.note{display:block;color:#8c877f;margin-top:12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:#1d212c;border-radius:12px;padding:10px 6px;text-align:center}
+.stats b{display:block;font:700 26px 'Oswald',sans-serif;color:var(--o2);font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.tip{background:#24170f;border-left:4px solid var(--o);padding:10px 12px;border-radius:8px;font-size:15px}
+.slogan{font:700 26px 'Oswald',sans-serif;text-transform:uppercase;margin:6px 0 0}
+.slogan em{font-style:normal;color:var(--o)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.prod{justify-content:center}.prod img{height:110px}}
+.eq{display:block;width:100%;padding:0;text-align:left;background:#1d212c;border:2px solid var(--line);border-radius:14px;overflow:hidden;color:var(--cream);font:inherit;cursor:pointer}
+.eq:hover,.eq:focus-visible{border-color:var(--o)}
+.eq i.ph{display:block;width:100%;aspect-ratio:3/4;background:linear-gradient(150deg,#D4541A 0%,#3a1d10 55%,#0F1117 100%)}
+#tools button.dis{opacity:.35}
+.eq img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 40%;background:#0b0d12}
+.eq div{padding:8px 10px 10px}
+.eq h3{margin:0;font:700 17px 'Oswald',sans-serif;text-transform:uppercase;line-height:1.1}
+.eq span{font-size:12px;color:var(--o2);font-weight:700}
+button:focus-visible{outline:3px solid #ffb38a;outline-offset:2px}
+#tools{grid-template-columns:64px 64px 64px 64px}
+#bM{height:64px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--cream);font:800 15px 'Inter',sans-serif;line-height:1.1;padding:0}
+#bM small{display:block;font-weight:600;font-size:11px;color:var(--mute)}
+#bM.on{border-color:#3a8ee0;background:#10243a;color:#cfe6ff}
+#bAct{grid-column:1/5}
+#bD{height:64px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--cream);font:800 15px 'Inter',sans-serif;line-height:1.1;padding:0}#bD small{display:block;font-weight:600;font-size:10px;color:var(--mute)}#bD.on{border-color:var(--o);background:#3a1d10;color:#fff}
+.lcd{position:relative;width:136px;background:#0b1316;border:1px solid #2b3a40;border-radius:8px;padding:12px 8px 6px;font:800 11px 'Inter',sans-serif;color:#cfe9f2;text-align:left}
+.lr{display:flex;align-items:center;gap:6px;margin:3px 0}.lr i{font-style:normal;width:16px}.lr b{position:relative;flex:1;height:11px;background:repeating-linear-gradient(90deg,#1f3038 0 5px,transparent 5px 7px);overflow:hidden}
+.lr u{position:absolute;left:0;top:0;bottom:0;width:45%;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 7px);transition:width .25s}#barLo{color:#4aa3ff}#barHi{color:#ff5a4a}
+#digS{position:absolute;right:7px;top:2px;font-style:normal;font-size:9px;color:#5cff6a}.touch .lcd{width:112px}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+#zoom{position:fixed;display:none;pointer-events:none;border:3px solid var(--o);border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.5)}
+#zoom.show{display:block}
+#zoom::before,#zoom::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;background:rgba(255,255,255,.55)}
+#zoom::after{width:2px;height:18px;margin:-9px 0 0 -1px}
+#zoom b{position:absolute;left:-3px;right:-3px;bottom:-3px;transform:translateY(100%);background:var(--o);color:#fff;font:700 13px 'Inter',sans-serif;padding:4px 8px;border-radius:0 0 10px 10px;text-align:center}
+#zoom i{position:absolute;left:8px;top:6px;font:700 11px 'Inter',sans-serif;font-style:normal;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px}
+#gauges{position:fixed;display:none;gap:8px;left:calc(10px + env(safe-area-inset-left));top:calc(92px + env(safe-area-inset-top));pointer-events:none}
+#gauges.show{display:flex}
+#gauges div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px 4px;text-align:center}
+#gauges svg{display:block;width:74px;height:74px}
+#gauges span{font-size:11px;font-weight:700;color:var(--mute)}
+.touch #gauges svg{width:60px;height:60px}
+#dose{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);display:none;width:min(380px,86vw);background:#151821;border:1px solid var(--o);border-radius:16px;padding:16px 16px 12px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6);z-index:6}
+#dose.show{display:block}#doseT{display:block;color:var(--o);font-size:17px;letter-spacing:.02em}#doseP{margin:8px 0 0;font-size:15px;line-height:1.35;color:var(--cream)}
+#doseB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 10px}#doseB button.wide{width:100%;font-size:16px}#doseB button{width:72px;height:52px;font-size:18px!important;border-radius:12px;border:1px solid var(--line);background:#20242e;color:var(--cream);font:800 22px Inter,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+#doseB button:active,#doseB button:hover{background:var(--o);border-color:var(--o)}#doseN{display:block;font-size:12px;line-height:1.35;color:var(--mute)}
+@media(max-aspect-ratio:1/1){#gauges{flex-direction:column;align-items:flex-start}}
+#gauges .mg{display:none}#gauges.man .mg{display:block}
+#gauges #gEff{width:112px;height:67px}.touch #gauges #gEff{width:84px;height:50px}.touch #effL{font-size:10px}.touch #gauges div{padding:4px 6px 3px}
+#effBox{transition:box-shadow .3s,border-color .3s}#effBox.up{border-color:#5cb85c;box-shadow:0 0 14px rgba(92,184,92,.55)}
+#effL{letter-spacing:.04em}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:15px}
+@media(max-width:520px){#tools{grid-template-columns:58px 58px 58px 58px}#bUV,#bK,#bM,#bD{height:58px}#hud>div{font-size:13px;padding:5px 9px}#bMenu{font-size:13px;padding:0 9px}#steps span{font-size:12px;padding:3px 8px}#prompt{font-size:14px;bottom:calc(172px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#pop.go{animation:none;opacity:0}#msg{transition:none}}
+</style>
+</head>
+<body>
+<div id="load">Loading…</div>
+<canvas id="c"></canvas>
+
+<div id="hud"><div id="hLvl">Wylco</div><div id="hTime">0:00</div><div id="hScore">0 pts</div><button id="bMenu" type="button" data-i="pauseB">Pause</button></div>
+<div id="steps"><span id="stC"></span><span id="st0"></span><span id="stV"></span><span id="st1"></span><span id="st2"></span><span id="st3"></span></div>
+<div id="vig"></div>
+<div id="zoom"><i data-i="zoom">Zoom</i><b id="zoomL"></b></div>
+<div id="gauges"><div id="effBox"><svg viewBox="0 0 120 72" id="gEff"></svg><span id="effL">EFFICIENCY</span><span id="hBox">K11 0/3</span></div><div class="mg"><div class="lcd"><div class="lr"><i>LO</i><b><u id="barLo"></u></b></div><div class="lr"><i>HI</i><b><u id="barHi"></u></b></div><em id="digS">ON</em></div><span data-i="digital">DIGITAL MANIFOLD</span></div></div>
+<div id="cross"><svg width="48" height="48" viewBox="0 0 48 48"><circle class="pr" id="ring" cx="24" cy="24" r="16" stroke-dasharray="0 101"/><circle class="dot" cx="24" cy="24" r="3"/></svg></div>
+<div id="msg"></div>
+<div id="arrow"><i></i></div>
+<div id="pop"></div>
+<div id="prompt"></div>
+<div id="dose"><b id="doseT">K11 2-in-1 dose</b><p id="doseP"></p><div id="doseB"><button type="button" data-n="10">10 ml</button><button type="button" data-n="15">15 ml</button><button type="button" data-n="20">20 ml</button><button type="button" data-n="30">30 ml</button><button type="button" data-n="oil" class="wide" data-i="doseOil">Lubricant dilution</button></div><small id="doseN"></small></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="tools">
+  <button id="bD" type="button"><span data-i="drvL">DRV</span><small data-i="drvS">screwdriver</small></button>
+  <button id="bUV" type="button">UV<small data-i="lamp">light</small></button>
+  <button id="bK" type="button">K11<small>2-in-1</small></button>
+  <button id="bM" type="button">MAN<small>manifold</small></button>
+  <button id="bAct" type="button" data-i="inject">Inject</button>
+</div>
+
+<div id="start" class="ov show"><div class="card">
+  <div class="brand"><img src="img/logo.png" alt="Wylco"><b>Wylco · K11 TapaFugas</b><div class="lang"><button type="button" data-l="en">EN</button><button type="button" data-l="es">ES</button></div></div>
+  <div class="hero"><div>
+    <h1 data-i="title">Leak <em>Hunt</em></h1>
+    <p data-i="intro">Eight units are losing refrigerant. Inject K11 TapaFugas 2-in-1 at the low-side valve, then hit it with UV to find every leak.</p>
+  </div><div class="prod"><img src="img/syringe.png" alt="K11 TapaFugas syringe"><img src="img/box-2in1.png" alt="K11 TapaFugas 2-in-1 box"></div></div>
+  <h3 class="sec" data-i="howT">How to play</h3>
+  <ol class="how">
+    <li><span class="n">1</span><div><b data-i="h0t">Take off the cover</b><small data-i="h0"></small></div><i>DEST</i></li>
+    <li><span class="n">2</span><div><b data-i="h1t">Connect the manifold</b><small data-i="h1"></small></div><i>MAN</i></li>
+    <li><span class="n">3</span><div><b data-i="h2t">Inject K11</b><small data-i="h2"></small></div><i>K11</i></li>
+    <li><span class="n">4</span><div><b data-i="h3t">Wait for the circuit</b><small data-i="h3"></small></div></li>
+    <li><span class="n">5</span><div><b data-i="h4t">Search with UV light</b><small data-i="h4"></small></div><i>UV</i></li>
+  </ol>
+  <div class="dosebox"><b data-i="doseTT">Dose chart</b><div class="dg"><span>≤ 3 TR</span><span>4 TR</span><span>5 TR</span><span>8 TR</span><span>&gt; 8 TR</span><b>10 ml</b><b>15 ml</b><b>20 ml</b><b>30 ml</b><b data-i="doseLub">lubricant</b></div></div>
+  <ul class="also"><li data-i="a1"></li><li data-i="a2"></li><li data-i="a3"></li></ul>
+  <p class="ctl desk" data-i="cdesk">On a computer: WASD or arrows to walk, drag the mouse to look, 1 UV light, 2 K11, Space to inject.</p>
+  <p class="ctl mob" data-i="cmob">On a phone: left joystick to walk, swipe the screen to look, buttons at the bottom right. It plays best in landscape.</p>
+  <button id="go" class="main" type="button" data-i="go1">Start</button><button id="goChal" class="alt" type="button" data-i="chalB">11-unit challenge</button><button id="pickU" class="alt" type="button" data-i="pick">Pick a unit</button>
+  <small class="note" data-i="note">Training game with simple shapes. Follow K11's instructions for use.</small>
+</div></div>
+
+<div id="menu" class="ov"><div class="card wide">
+  <div class="brand"><img src="img/logo.png" alt="Wylco"><b>Wylco · K11 TapaFugas 2-in-1</b><div class="lang"><button type="button" data-l="en">EN</button><button type="button" data-l="es">ES</button></div></div>
+  <h2 data-i="menuT">Pick a unit</h2>
+  <p class="ctl" data-i="menuS">The same units as the video series. Your best score stays on this device.</p>
+  <div id="eqList" class="grid"></div>
+  <button id="toChal" class="main" type="button" data-i="chalB">11-unit challenge</button>
+  <button id="toRank" class="alt" type="button" data-i="rankB">Ranking and achievements</button>
+  <button id="toSet" class="alt" type="button" data-i="toSet">Settings</button>
+  <button id="back" class="alt" type="button" data-i="back">Back to the game</button>
+</div></div>
+
+<div id="pause" class="ov"><div class="card">
+  <div class="brand"><img src="img/logo.png" alt="Wylco"><b>Wylco Leak Hunt</b></div>
+  <h2 data-i="pauseT">Paused</h2><p class="ctl" id="pInfo"></p>
+  <button id="pResume" class="main" type="button" data-i="pResume">Keep playing</button>
+  <button id="pSet" class="alt" type="button" data-i="pSet">Settings</button>
+  <button id="pMenu" class="alt" type="button" data-i="pMenu">Pick a unit</button>
+  <small class="note" data-i="pNote">Your game is saved on this device.</small>
+</div></div>
+
+<div id="settings" class="ov"><div class="card">
+  <div class="brand"><img src="img/logo.png" alt="Wylco"><b>Wylco Leak Hunt</b></div>
+  <h2 data-i="setT">Settings</h2>
+  <div class="set"><label for="sSens" data-i="sSens">Look sensitivity</label><div class="rng"><input id="sSens" type="range" min="0.4" max="2" step="0.1"><b id="sSensV"></b></div></div>
+  <label class="tog"><input type="checkbox" id="s_auto"><span data-i="s_auto">Pick the tool automatically</span></label>
+  <label class="tog"><input type="checkbox" id="s_arrow"><span data-i="s_arrow">Arrow to the next target</span></label>
+  <label class="tog"><input type="checkbox" id="s_big"><span data-i="s_big">Bigger buttons</span></label>
+  <label class="tog"><input type="checkbox" id="s_sound"><span data-i="s_sound">Sound</span></label>
+  <label class="tog"><input type="checkbox" id="s_vib"><span data-i="s_vib">Vibration</span></label>
+  <button id="sTut" class="alt" type="button" data-i="sTut">Play the tutorial again</button>
+  <button id="sDone" class="main" type="button" data-i="sDone">Done</button>
+</div></div>
+
+<div id="cert" class="ov"><div class="card">
+  <img id="certImg" alt="" class="certimg">
+  <small class="note" data-i="certHelp">Press and hold the image to save it.</small>
+  <button id="certDl" class="main" type="button" data-i="certDl">Download</button>
+  <button id="certSh" class="alt" type="button" data-i="certSh">Share</button>
+  <button id="certBack" class="alt" type="button" data-i="certBack">Back</button>
+</div></div>
+
+<div id="rank" class="ov"><div class="card">
+  <div class="brand"><img src="img/logo.png" alt="Wylco"><b>Wylco Leak Hunt</b></div>
+  <h2 data-i="rankT">Ranking</h2>
+  <p class="ctl" id="rankTot"></p>
+  <ol id="rankList" class="rklist"></ol>
+  <h3 class="sec" data-i="achT">Achievements</h3>
+  <div id="achList" class="achgrid"></div>
+  <small class="note" data-i="rankNote">The ranking and achievements stay on this device only.</small>
+  <button id="rankBack" class="alt" type="button" data-i="rankBack">Back to the units</button>
+</div></div>
+
+<div id="done" class="ov"><div class="card">
+  <div class="brand"><img src="img/logo.png" alt="Wylco"><b>K11 TapaFugas 2-in-1</b></div>
+  <h2 id="dT">Done</h2>
+  <div class="stars big" id="dStars"></div><small class="starsh" id="dStarsH"></small>
+  <div class="achs" id="dAch"></div>
+  <p class="slogan" data-i="slogan">Seal it. <em>Then see it.</em></p>
+  <div class="stats" id="dS"></div>
+  <p class="tip" id="dTip"></p>
+  <p class="ctl" id="dNote"></p>
+  <div class="rk"><label for="pName" data-i="yourName">Your name for the ranking</label><div><input id="pName" maxlength="16" autocomplete="off" enterkeyhint="done"><span id="dRank"></span></div></div>
+  <div class="quiz"><b data-i="quizT">Quick question</b><p id="qQ"></p><div id="qA"></div><small id="qR"></small></div>
+  <button id="certB" class="alt" type="button" data-i="certB">Certificate</button>
+  <button id="dRankB" class="alt" type="button" data-i="rankB">Ranking and achievements</button>
+  <button id="next" class="main" type="button">Next</button>
+  <button id="toMenu" class="alt" type="button" data-i="other">Pick another unit</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+document.body.classList.toggle('touch',touch);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('load').remove();
+
+/* ---------- motor ---------- */
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const BG=0x0b0d12,BGUV=new THREE.Color(0x07040f);
+scene.background=new THREE.Color(BG);
+scene.fog=new THREE.Fog(new THREE.Color(BG).convertSRGBToLinear(),12,26);
+const camera=new THREE.PerspectiveCamera(70,1,.05,60);
+camera.rotation.order='YXZ';
+scene.add(camera);
+const hemi=new THREE.HemisphereLight(0xd6dcff,0x2a1a10,.55);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff0e0,.9);key.position.set(-3,6,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-4.5,right:4.5,top:4.5,bottom:-2,near:1,far:20});key.shadow.bias=-.0006;key.shadow.normalBias=.02;key.target.position.set(0,0,-2.6);scene.add(key,key.target);
+const uv=new THREE.SpotLight(0x8a4dff,0,9,.62,.55,1);
+camera.add(uv);uv.target.position.set(0,0,-1);camera.add(uv.target);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?82:70;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+/* ---------- texturas generadas por código ---------- */
+let seed=20261222;
+const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function noise(g,w,h,n,a,op){const s=cv(n+1,n+1),sg=s.getContext('2d'),id=sg.createImageData(n+1,n+1),v=[];for(let i=0;i<n*n;i++)v.push(rnd()*255|0);
+  for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){const k=(y*(n+1)+x)*4,c=v[(y%n)*n+x%n];id.data[k]=id.data[k+1]=id.data[k+2]=c;id.data[k+3]=255}
+  sg.putImageData(id,0,0);g.save();g.globalAlpha=a;g.globalCompositeOperation=op||'overlay';g.imageSmoothingEnabled=true;g.drawImage(s,.5,.5,n,n,0,0,w,h);g.restore()}
+function speck(g,w,h,count,sz,cols){for(let i=0;i<count;i++){g.fillStyle=cols[i%cols.length];const z=sz*(.5+rnd());g.fillRect(rnd()*w,rnd()*h,z,z)}}
+function streaks(g,w,h,count,vertical,light,dark){for(let i=0;i<count;i++){g.fillStyle=rnd()<.5?`rgba(${light},${.05+rnd()*.14})`:`rgba(${dark},${.05+rnd()*.14})`;const t=.6+rnd()*1.4;vertical?g.fillRect(rnd()*w,0,t,h):g.fillRect(0,rnd()*h,w,t)}}
+function mk(w,h,draw,r,aniso){const c=cv(w,h),g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(r)t.repeat.set(r[0],r[1]);t.anisotropy=aniso||Math.min(16,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;return t}
+function rep(t,x,y){const c=t.clone();c.needsUpdate=true;c.repeat.set(x,y);return c}
+const TX={};
+const plaster=mk(256,256,(g,w,h)=>{g.fillStyle='#dcd7ca';g.fillRect(0,0,w,h);noise(g,w,h,8,.25);noise(g,w,h,32,.18);noise(g,w,h,128,.12);speck(g,w,h,1800,1.2,['rgba(120,112,96,.18)','rgba(255,255,255,.25)'])});
+TX.enamel=mk(256,256,(g,w,h)=>{g.fillStyle='#f3f3ee';g.fillRect(0,0,w,h);noise(g,w,h,6,.08);noise(g,w,h,64,.05);const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(0,0,0,.05)');gr.addColorStop(.5,'rgba(255,255,255,.06)');gr.addColorStop(1,'rgba(0,0,0,.05)');g.fillStyle=gr;g.fillRect(0,0,w,h);speck(g,w,h,60,1,['rgba(0,0,0,.08)'])});
+TX.brushed=mk(256,256,(g,w,h)=>{g.fillStyle='#aeb5ba';g.fillRect(0,0,w,h);streaks(g,w,h,900,false,'255,255,255','40,45,50');noise(g,w,h,16,.08)});
+TX.copper=mk(256,512,(g,w,h)=>{g.fillStyle='#d27b41';g.fillRect(0,0,w,h);streaks(g,w,h,520,true,'255,205,160','90,35,10');noise(g,w,h,8,.35,'multiply');speck(g,w,h,80,2.5,['rgba(60,95,75,.25)','rgba(70,30,10,.3)'])},[1,3]);
+TX.brass=mk(128,256,(g,w,h)=>{g.fillStyle='#dbb24a';g.fillRect(0,0,w,h);streaks(g,w,h,180,true,'255,240,185','90,60,10');noise(g,w,h,6,.25,'multiply')});
+TX.foam=mk(128,128,(g,w,h)=>{g.fillStyle='#262829';g.fillRect(0,0,w,h);noise(g,w,h,16,.25);speck(g,w,h,700,1.6,['rgba(0,0,0,.6)','rgba(255,255,255,.07)'])},[1,4]);
+TX.grain=mk(128,128,(g,w,h)=>{g.fillStyle='#d8d8d8';g.fillRect(0,0,w,h);noise(g,w,h,8,.18);noise(g,w,h,64,.15);speck(g,w,h,500,1,['rgba(0,0,0,.15)','rgba(255,255,255,.2)'])});
+TX.slots=mk(256,256,(g,w,h)=>{g.fillStyle='#3a3f44';g.fillRect(0,0,w,h);noise(g,w,h,16,.15);for(let y=10;y<h-8;y+=18){g.fillStyle='#0d0e0f';g.fillRect(12,y,w-24,9);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(12,y+9,w-24,2)}});
+
+// --- texturas propias del set Wylco ---
+TX.slats=mk(256,256,(g,w,h)=>{g.fillStyle='#262a33';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){const gr=g.createLinearGradient(x,0,x+32,0);gr.addColorStop(0,'#2e333d');gr.addColorStop(.85,'#232730');gr.addColorStop(1,'#181b21');g.fillStyle=gr;g.fillRect(x,0,32,h);g.fillStyle='#0f1116';g.fillRect(x+30,0,2,h)}noise(g,w,h,16,.08)});
+TX.floor=mk(256,256,(g,w,h)=>{g.fillStyle='#1a1c22';g.fillRect(0,0,w,h);noise(g,w,h,8,.2);noise(g,w,h,64,.1);speck(g,w,h,800,1.2,['rgba(0,0,0,.4)','rgba(255,255,255,.05)'])});
+TX.fins=mk(128,128,(g,w,h)=>{g.fillStyle='#3a2a22';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=4){g.fillStyle='#b9764a';g.fillRect(x,0,2,h);g.fillStyle='rgba(255,220,190,.35)';g.fillRect(x,0,1,h)}noise(g,w,h,8,.15)});
+TX.finsAl=mk(128,128,(g,w,h)=>{g.fillStyle='#4a4f56';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=4){g.fillStyle='#c9ced4';g.fillRect(x,0,2,h)}noise(g,w,h,8,.12)});
+TX.panel=mk(256,256,(g,w,h)=>{g.fillStyle='#eeebe4';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){g.fillStyle='rgba(0,0,0,.035)';g.fillRect(0,y,w,2)}for(const x of[0,128]){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,0,3,h);g.fillStyle='rgba(255,255,255,.6)';g.fillRect(x+3,0,2,h)}noise(g,w,h,16,.05)});
+TX.card=mk(128,128,(g,w,h)=>{g.fillStyle='#b88a57';g.fillRect(0,0,w,h);noise(g,w,h,16,.2);g.fillStyle='rgba(90,60,30,.5)';g.fillRect(0,h/2-5,w,10);g.strokeStyle='rgba(80,55,30,.5)';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4)});
+TX.iceGrid=mk(128,160,(g,w,h)=>{g.fillStyle='#8ea8b8';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){g.fillStyle='rgba(235,248,255,.85)';g.fillRect(x+2,y+2,12,12);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x+3,y+3,4,4)}});
+TX.bottles=mk(256,96,(g,w,h)=>{g.fillStyle='#e7ecee';g.fillRect(0,0,w,h);const pal=['#7a3d1c','#2f6fd0','#2f8a3c','#b8652a','#3a6fa8','#5a2a14'];for(let x=6,i=0;x<w-14;x+=20,i++){g.fillStyle=pal[i%6];g.fillRect(x,30,14,62);g.fillRect(x+4,12,6,20);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x+2,56,10,12);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+2,34,2,54)}g.fillStyle='#b8c0c6';g.fillRect(0,h-4,w,4)});
+
+const std=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const basic=c=>new THREE.MeshBasicMaterial({color:c});
+const tm=(map,color=0xffffff,r=.7,m=0,x)=>new THREE.MeshStandardMaterial(Object.assign({map,color,roughness:r,metalness:m},x||{}));
+const M={cream:tm(TX.enamel,0xf5f0e8,.4),cream2:tm(TX.enamel,0xe6e0d4,.45),inner:tm(TX.grain,0x30343c,.6),steel:tm(TX.brushed,0xffffff,.35,.6),
+  black:tm(TX.grain,0x24262a,.5),copper:tm(TX.copper,0xffffff,.35,.6),brass:tm(TX.brass,0xffffff,.3,.65),foam:tm(TX.foam,0xffffff,.9),
+  fins:tm(TX.fins,0xffffff,.4,.5),finsAl:tm(TX.finsAl,0xffffff,.35,.6),slots:tm(TX.slots,0xffffff,.6,.3),panel:tm(TX.panel,0xffffff,.45),
+  card:tm(TX.card,0xffffff,.9),iceGrid:tm(TX.iceGrid,0xffffff,.2,.1),bottles:tm(TX.bottles,0xffffff,.5),house:tm(rep(plaster,1,1),0xe9e2d6,.9),
+  grille:tm(TX.grain,0x34383f,.6,.3),glass:new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.2,roughness:.05,metalness:.2,depthWrite:false}),
+  ice:new THREE.MeshStandardMaterial({color:0xdff4ff,transparent:true,opacity:.75,roughness:.05,metalness:.1}),
+  orange:basic(0xD4541A),light:basic(0xfff6ea),light2:basic(0xdfe8f0),dark:basic(0x0b0c10),
+  oil:new THREE.MeshStandardMaterial({color:0x2a2314,roughness:.06,metalness:.2}),frost:std(0xf4f8fb,.85),box:tm(TX.grain,0x8d939b,.45,.5),
+  hoseB:std(0x2f6fd0,.55),hoseR:std(0xc4372b,.55),hoseY:std(0xe2c234,.55)};
+M.fins.bumpMap=TX.fins;M.fins.bumpScale=.012;M.finsAl.bumpMap=TX.finsAl;M.finsAl.bumpScale=.012;
+for(const k in M){const m=M[k];if(m.color)m.color.convertSRGBToLinear()}
+TX.water=mk(64,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<26;i++){const x=rnd()*w,y=rnd()*h,l=10+rnd()*30;g.fillStyle='rgba(225,245,255,'+(.35+rnd()*.5)+')';g.fillRect(x,y,1.5,l);if(y+l>h)g.fillRect(x,y-h,1.5,l)}});
+function dyeDraw(top){return(g,w,h)=>{g.clearRect(0,0,w,h);const G='190,255,60';
+  const c0=top?h*.18:h*.5;for(let i=0;i<70;i++){const y=c0+(rnd()-.5)*h*(top?.35:.75),x=rnd()*w,r=3+rnd()*9,a=.10+rnd()*.22*(1-Math.abs(y-c0)/(h*.6));const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+G+','+a+')');gr.addColorStop(1,'rgba('+G+',0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+  for(let i=0;i<(top?14:9);i++){const x=rnd()*w,y0=c0+(rnd()-.5)*12,l=top?20+rnd()*(h*.7):6+rnd()*30,wd=1+rnd()*2.5;const gr=g.createLinearGradient(0,y0,0,y0+l);gr.addColorStop(0,'rgba('+G+',.85)');gr.addColorStop(.7,'rgba('+G+',.45)');gr.addColorStop(1,'rgba('+G+',0)');g.fillStyle=gr;g.fillRect(x,y0,wd,l);g.beginPath();g.arc(x+wd/2,y0+l*.92,wd*.9,0,7);g.fillStyle='rgba('+G+',.6)';g.fill()}
+  for(let i=0;i<40;i++){const x=rnd()*w,y=c0+(rnd()-.5)*h*(top?.3:.5);g.fillStyle='rgba(230,255,150,'+(.4+rnd()*.6)+')';g.fillRect(x,y,1+rnd()*2,1+rnd()*2)}
+  const gr=g.createLinearGradient(0,c0-10,0,c0+10);gr.addColorStop(0,'rgba('+G+',0)');gr.addColorStop(.5,'rgba(225,255,140,.9)');gr.addColorStop(1,'rgba('+G+',0)');g.fillStyle=gr;g.fillRect(0,c0-10,w,20)}}
+TX.dyeH=mk(64,128,dyeDraw(false));TX.dyeV=mk(64,128,dyeDraw(true));
+M.water=new THREE.MeshBasicMaterial({map:TX.water,transparent:true,opacity:.7,depthWrite:false});
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+const vapTex=canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.5,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+M.swLabel=new THREE.MeshBasicMaterial({map:canvasTex(128,48,(g,w,h)=>{g.fillStyle='#15171c';g.fillRect(0,0,w,h);g.fillStyle='#F5F0E8';g.font='800 26px Inter, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ON / OFF',w/2,h/2+1)})});
+function gaugeTex(col){return canvasTex(128,128,(g,w,h)=>{g.fillStyle='#f7f5f0';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.lineWidth=10;g.strokeStyle=col;g.beginPath();g.arc(64,64,48,Math.PI*.75,Math.PI*1.6);g.stroke();
+  g.strokeStyle='#222';g.lineWidth=2;for(let i=0;i<=20;i++){const a=Math.PI*.75+i/20*Math.PI*1.5,r1=i%5?50:44;g.beginPath();g.moveTo(64+Math.cos(a)*r1,64+Math.sin(a)*r1);g.lineTo(64+Math.cos(a)*56,64+Math.sin(a)*56);g.stroke()}
+  g.fillStyle='#222';g.beginPath();g.arc(64,64,6,0,7);g.fill()})}
+M.gLo=new THREE.MeshBasicMaterial({map:gaugeTex('#2f6fd0')});M.gHi=new THREE.MeshBasicMaterial({map:gaugeTex('#c4372b')});
+let ENV=null;{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(20,10,20),new THREE.MeshBasicMaterial({color:0x15171d,side:THREE.BackSide})));
+  const pan=(w,h,c,x,y,z,ry,rx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);es.add(m)};
+  pan(6,3,0xffffff,0,4.9,0,0,Math.PI/2);pan(4,2.4,0xfff0e0,-6,3,4,Math.PI/3);pan(10,.4,0xff5a14,0,.3,6,Math.PI);pan(10,.4,0xff5a14,0,.3,-9.9);pan(3,2,0x9fb4ff,7,3,-3,-Math.PI/2);
+  try{ENV=pm.fromScene(es,.04).texture;scene.environment=ENV}catch(e){}pm.dispose()}
+function rbox(w,h,d,r){const g=new THREE.BoxGeometry(1,1,1,4,4,4),p=g.attributes.position,n=g.attributes.normal,hs=[w/2,h/2,d/2],v=new THREE.Vector3(),q=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){const c=[p.getX(i),p.getY(i),p.getZ(i)].map((t,k)=>{const a=Math.abs(t),sg=Math.sign(t);return sg*(a<.01?0:a<.3?hs[k]-r:hs[k])});
+    v.set(...c);q.set(clamp(v.x,-hs[0]+r,hs[0]-r),clamp(v.y,-hs[1]+r,hs[1]-r),clamp(v.z,-hs[2]+r,hs[2]-r));const dd=v.clone().sub(q);
+    if(dd.lengthSq()>1e-12){dd.normalize();v.copy(q).addScaledVector(dd,r);n.setXYZ(i,dd.x,dd.y,dd.z)}p.setXYZ(i,v.x,v.y,v.z)}
+  p.needsUpdate=true;n.needsUpdate=true;return g}
+
+/* ---------- ayudantes de modelado ---------- */
+let BUILD=null;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
+function add(o,s){BUILD.group.add(o);if(s!==false)BUILD.solids.push(o);return o}
+function B(w,h,d,m,x,y,z,s){const mn=Math.min(w,h,d),rd=(m===M.cream||m===M.cream2||m===M.box)&&mn>=.05;const o=new THREE.Mesh(rd?rbox(w,h,d,Math.min(.025,mn*.3)):new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(o,s)}
+function Cy(r1,r2,h,m,x,y,z,s){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),m);o.position.set(x,y,z);return add(o,s)}
+function Pl(w,h,m,x,y,z,ry,rx,s){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,0);return add(o,s)}
+function Sp(r,m,x,y,z,sy){const o=new THREE.Mesh(new THREE.SphereGeometry(r,32,20),m);o.position.set(x,y,z);if(sy)o.scale.y=sy;return add(o)}
+function pipe(a,b,r,m){if(BUILD.pipes)BUILD.pipes.push({a:a.clone(),b:b.clone(),r});const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),24),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(UP,d.normalize());return add(o)}
+function path(pts,r,m){pts=pts.map(p=>Array.isArray(p)?V(...p):p);for(let i=0;i<pts.length-1;i++)pipe(pts[i],pts[i+1],r,m);for(let i=1;i<pts.length-1;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);s.position.copy(pts[i]);add(s)}}
+function fan(x,y,z,r,axis){const g=new THREE.Group();g.position.set(x,y,z);if(axis==='y')g.rotation.x=-Math.PI/2;if(axis==='x')g.rotation.y=Math.PI/2;
+  g.add(new THREE.Mesh(new THREE.CircleGeometry(r,28),M.grille));[.3,.55,.8,.97].forEach(k=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r*k,.007,6,30),M.black);t.position.z=.004;g.add(t)});
+  for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(r*2,.012,.006),M.black);s.rotation.z=i*Math.PI/4;s.position.z=.006;g.add(s)}
+  const rot=new THREE.Group();rot.position.z=.002;for(let i=0;i<4;i++){const piv=new THREE.Group();piv.rotation.z=i*Math.PI/2;const b=new THREE.Mesh(new THREE.BoxGeometry(r*.8,r*.26,.006),M.inner);b.position.x=r*.45;b.rotation.x=.4;piv.add(b);rot.add(piv)}g.add(rot);if(BUILD.rotors)BUILD.rotors.push(rot);
+  const hub=new THREE.Mesh(new THREE.CircleGeometry(r*.15,16),M.black);hub.position.z=.008;g.add(hub);BUILD.group.add(g);return g}
+const col=(x1,x2,z1,z2)=>BUILD.cols.push([x1,x2,z1,z2]);
+const brazed=(x,y,z,ax,r)=>{const a=V(x,y,z),b=a.clone();b[ax||'y']+=.05;a[ax||'y']-=.0;pipe(a,b,r||.02,M.brass)};
+
+/* ---------- fugas y toma de servicio ---------- */
+function leak(kind,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);BUILD.group.add(g);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.013,12,10),new THREE.MeshBasicMaterial({color:0xeaff4a,transparent:true,opacity:0,depthWrite:false}));
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(.07,14,10),new THREE.MeshBasicMaterial({color:0xb6ff2a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.13,.014,8,30),new THREE.MeshBasicMaterial({color:0x7dc242}));ring.visible=false;
+  const hit=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));
+  g.add(core,halo,ring,hit);
+  const puffs=[],dir=V(Math.random()-.5,0,Math.random()-.5).normalize().multiplyScalar(.15);
+  for(let i=0;i<(kind==='big'?9:6);i++){const p=new THREE.Sprite(new THREE.SpriteMaterial({map:vapTex,transparent:true,opacity:0,depthWrite:false}));p.scale.setScalar(.06);g.add(p);puffs.push(p)}
+  [[0,-.022,0,.011],[.012,-.034,.006,.008],[-.008,-.04,-.004,.007]].forEach(([a,b,c,r])=>{const d=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),M.oil);d.position.set(a,b,c);d.scale.y=1.3;g.add(d)});
+  const st=new THREE.Mesh(new THREE.SphereGeometry(.009,16,12),M.oil);st.scale.set(1,4,1);st.position.y=-.075;g.add(st);
+  if(kind==='big')for(let i=0;i<12;i++){const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.008+Math.random()*.007,0),M.frost);const a=Math.random()*6.28,b=Math.random()*3.14;f.position.set(Math.cos(a)*Math.sin(b)*.032,Math.cos(b)*.025,Math.sin(a)*Math.sin(b)*.032);f.rotation.set(a,b,0);g.add(f)}
+  const P0=V(x,y,z),dye=[],dm=(map,k)=>{const m=new THREE.MeshBasicMaterial({map,color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});m.userData.k=k;return m};
+  let best=null;for(const sg of BUILD.pipes||[]){const ab=sg.b.clone().sub(sg.a),t=clamp(P0.clone().sub(sg.a).dot(ab)/Math.max(1e-6,ab.lengthSq()),0,1),q=sg.a.clone().addScaledVector(ab,t),d=q.distanceTo(P0);if(!best||d<best.d)best={d,q,ab,r:sg.r}}
+  const big=kind==='big';let ax=UP.clone(),c=P0.clone(),r=.012;
+  if(best&&best.d<.12){ax=best.ab.clone().normalize();if(ax.y<0)ax.negate();c=best.q.clone();r=best.r}
+  const vert=Math.abs(ax.y)>.7,len=big?.28:.16;
+  const sl=new THREE.Mesh(new THREE.CylinderGeometry(r*1.25,r*1.25,len,20,1,true),dm(vert?TX.dyeV:TX.dyeH,.95));sl.quaternion.setFromUnitVectors(UP,ax);sl.rotateY(Math.random()*6.28);
+  sl.position.copy(c).addScaledVector(ax,vert?-len*.32:0).sub(g.position);g.add(sl);dye.push(sl);
+  const jt=new THREE.Mesh(new THREE.TorusGeometry(r*1.32,r*.38,8,24),dm(null,.9));jt.material.color.setHex(0xd2ff4a);jt.quaternion.setFromUnitVectors(V(0,0,1),ax);jt.position.copy(c).sub(g.position);g.add(jt);dye.push(jt);
+  for(let i=0;i<(big?7:4);i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.004+Math.random()*.005,8,6),dm(null,.95));d.material.color.setHex(0xc8ff3c);d.scale.y=1.6;
+    d.position.copy(c).sub(g.position).add(V((Math.random()-.5)*r*2.6,-r*1.1-Math.random()*(vert?len*.6:.05),(Math.random()-.5)*r*2.6));g.add(d);dye.push(d)}
+  const L={kind,g,core,halo,ring,hit,puffs,dir,dye,st:'hidden',label:null,pos:V(x,y,z)};hit.userData.leak=L;BUILD.leaks.push(L);return L}
+function port(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);BUILD.group.add(g);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.11,.014,8,30),M.orange);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.05,12),M.brass);
+  const hit=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));
+  const conn=new THREE.Group();conn.position.y=.04;{const hx=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.022,6),M.brass);hx.position.y=.01;conn.add(hx);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.05,24),M.brass);bd.position.y=.045;conn.add(bd);
+    const cv=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.018,24),M.black);cv.position.y=.06;conn.add(cv);const sy=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.12,20),new THREE.MeshStandardMaterial({color:0xd8e04a,roughness:.25,transparent:true,opacity:.9}));sy.position.y=.13;conn.add(sy);
+    const pl=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.06,10),M.cream);pl.position.y=.21;conn.add(pl);conn.userData.sy=sy}conn.visible=false;
+  g.add(ring,cap,hit,conn);const P={g,ring,hit,conn,pos:V(x,y,z),done:false,inj:0};hit.userData.port=P;BUILD.port=P;return P}
+
+function access(x,y,z){pipe(V(x,y,z),V(x,y+.1,z),.012,M.copper);Cy(.016,.016,.04,M.brass,x,y+.12,z);return port(x,y+.16,z)}
+function valves(x,z){pipe(V(x,.32,z),V(x,.32,z+.12),.01,M.brass);pipe(V(x,.22,z),V(x,.22,z+.12),.01,M.brass)}
+function man(lo,hi,hang){const mk=(p,c,kind)=>{const g=new THREE.Group();g.position.set(...p);BUILD.group.add(g);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.035,12),M.brass);g.add(cap);const cr=new THREE.Mesh(new THREE.TorusGeometry(.022,.006,6,20),c);cr.rotation.x=Math.PI/2;cr.position.y=-.012;g.add(cr);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.085,.011,8,30),c);g.add(ring);const hit=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));g.add(hit);
+    const o={g,ring,hit,pos:V(...p),kind};hit.userData.mport=o;return o};
+  BUILD.mlo=mk(lo,M.hoseB,'lo');BUILD.mhi=mk(hi,M.hoseR,'hi');BUILD.hang=V(...hang);BUILD.manifold=null}
+/* ---------- tablero eléctrico real ---------- */
+const LBLM={};
+function lblMat(t,bg,fg,w,h,font){const k=[t,bg,fg,w,h].join('|');if(LBLM[k])return LBLM[k];const tx=canvasTex(w||128,h||48,(g,W,H)=>{g.fillStyle=bg||'#f2f2ee';g.fillRect(0,0,W,H);g.fillStyle=fg||'#1a1c20';g.font=font||'700 28px Inter, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+1)});tx.anisotropy=8;return LBLM[k]=tm(tx,0xffffff,.6,0)}
+let _PM=null;
+function PMs(){if(_PM)return _PM;const L=m=>{m.color.convertSRGBToLinear();return m};
+  _PM={shell:L(std(0xd4d5d0,.5,.12)),plate:L(std(0xc6cbd0,.3,.8)),duct:L(std(0x8e949a,.75,0)),ductC:L(std(0xa7acb1,.68,0)),white:L(std(0xefefea,.42,0)),grey:L(std(0xbcc0c3,.5,0)),dark:L(std(0x2a2d32,.45,.15)),black:L(std(0x141518,.55,0)),
+    red:L(std(0xc8261d,.4,0)),yel:L(std(0xf2c218,.45,0)),blue:L(std(0x2b63c8,.45,0)),brown:L(std(0x6b3d1f,.5,0)),wblue:L(std(0x2f6fd6,.5,0)),wblack:L(std(0x1c1c1e,.5,0)),wgrey:L(std(0x8b8f94,.5,0)),wred:L(std(0xb52a22,.5,0)),
+    gasket:L(std(0x101113,.9,0)),screw:L(std(0xdfe3e6,.22,.9)),brass:L(std(0xc9a04a,.3,.85)),orange:L(std(0xD4541A,.42,.1)),cream:L(std(0xf2ede4,.45,0)),motor:L(std(0x3a3e44,.42,.55)),rubber:L(std(0x0d0d0f,.85,0)),yhose:L(std(0xf2c21a,.5,0)),
+    clear:new THREE.MeshStandardMaterial({color:0xd6e8ff,roughness:.06,metalness:0,transparent:true,opacity:.3,depthWrite:false}),
+    ledOn:new THREE.MeshBasicMaterial({color:0x6dff7a}),ledOff:new THREE.MeshBasicMaterial({color:0x163019}),redOn:new THREE.MeshBasicMaterial({color:0xff4a3a}),redOff:new THREE.MeshBasicMaterial({color:0x3a1210}),
+    flagOn:new THREE.MeshBasicMaterial({color:0xff8a2a}),flagOff:new THREE.MeshBasicMaterial({color:0x6d7277})};
+  _PM.gy=tm(canvasTex(64,64,(g,w,h)=>{g.fillStyle='#2f9e3a';g.fillRect(0,0,w,h);g.fillStyle='#f2d21b';for(let i=-3;i<4;i++){g.beginPath();g.moveTo(i*22,0);g.lineTo(i*22+11,0);g.lineTo(i*22+75,h);g.lineTo(i*22+64,h);g.fill()}}),0xffffff,.5,0);
+  const lcd=on=>{const t=canvasTex(256,112,(g,w,h)=>{g.fillStyle='#090b0a';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ff3b2a';g.shadowColor='#ff2a1a';g.shadowBlur=12;g.font='800 66px "Courier New", monospace';g.fillText(on?'On':'OFF',w/2,46);g.shadowBlur=0;
+    [['COMP',on],['FAN',on],['DEF',false],['ALM',false]].forEach(([t,l],i)=>{g.fillStyle=l?'#ffb02e':'#26261f';g.font='700 19px Inter, Arial, sans-serif';g.fillText(t,32+i*64,97)})});t.anisotropy=8;return new THREE.MeshBasicMaterial({map:t})};
+  _PM.lcdOn=lcd(true);_PM.lcdOff=lcd(false);
+  _PM.diag=tm(canvasTex(256,320,(g,w,h)=>{g.fillStyle='#f4f1e8';g.fillRect(0,0,w,h);g.strokeStyle='#1d2430';g.lineWidth=2;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#1d2430';g.font='700 15px Inter, Arial, sans-serif';g.fillText('ESQUEMA / WIRING',18,30);
+    g.beginPath();g.moveTo(30,52);g.lineTo(30,290);g.moveTo(226,52);g.lineTo(226,290);for(let i=0;i<5;i++){const y=70+i*44;g.moveTo(30,y);g.lineTo(90,y);g.moveTo(130,y);g.lineTo(226,y);g.strokeRect(90,y-10,40,20)}g.stroke();
+    g.font='600 11px Inter, Arial, sans-serif';['Q1','KM1','K1','K2','K3'].forEach((t,i)=>g.fillText(t,98,74+i*44));['L','N','PE'].forEach((t,i)=>g.fillText(t,22+i*90,300));g.fillStyle='#D4541A';g.fillRect(8,h-24,w-16,16)}),0xffffff,.9,0);
+  _PM.warn=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.5,map:canvasTex(128,112,(g,w,h)=>{g.fillStyle='#111';g.beginPath();g.moveTo(w/2,4);g.lineTo(w-4,h-4);g.lineTo(4,h-4);g.closePath();g.fill();g.fillStyle='#f6c516';g.beginPath();g.moveTo(w/2,16);g.lineTo(w-14,h-10);g.lineTo(14,h-10);g.closePath();g.fill();
+    g.fillStyle='#111';g.beginPath();g.moveTo(70,34);g.lineTo(50,70);g.lineTo(64,70);g.lineTo(56,94);g.lineTo(80,60);g.lineTo(66,60);g.lineTo(76,34);g.closePath();g.fill()})});
+  _PM.iso=tm(canvasTex(96,96,(g,w,h)=>{g.fillStyle='#f2c218';g.fillRect(0,0,w,h);g.strokeStyle='#222';g.lineWidth=3;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#111';g.font='800 22px Inter, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('0',18,48);g.fillText('I',w/2,16)}),0xffffff,.55,0);
+  _PM.terms=tm(canvasTex(512,32,(g,w,h)=>{g.fillStyle='#f7f7f3';g.fillRect(0,0,w,h);g.fillStyle='#222';g.font='700 15px Inter, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';for(let i=0;i<26;i++){g.fillText(String(i+1),(i+.5)*w/26,h/2);g.fillRect((i+1)*w/26-.5,0,1,h)}}),0xffffff,.6,0);
+  _PM.outlet=tm(canvasTex(96,96,(g,w,h)=>{g.fillStyle='#f0f0ec';g.fillRect(0,0,w,h);g.fillStyle='#d8d8d2';g.beginPath();g.arc(w/2,h/2,38,0,7);g.fill();g.fillStyle='#1a1a1a';g.save();g.translate(w/2,h/2);for(const s of[-1,1]){g.save();g.translate(s*14,-6);g.rotate(s*.55);g.fillRect(-3,-10,6,20);g.restore()}g.fillRect(-3,10,6,16);g.restore()}),0xffffff,.5,0);
+  _PM.grille=new THREE.MeshStandardMaterial({transparent:true,alphaTest:.5,roughness:.5,metalness:.4,color:0x2a2d31,map:canvasTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.globalCompositeOperation='destination-out';for(let r=14;r<60;r+=9){g.lineWidth=5;g.beginPath();g.arc(64,64,r,0,7);g.stroke()}g.globalCompositeOperation='source-over';g.fillStyle='#fff';for(let a=0;a<6;a++){g.save();g.translate(64,64);g.rotate(a*Math.PI/3);g.fillRect(-2,0,4,62);g.restore()}g.beginPath();g.arc(64,64,12,0,7);g.fill()})});
+  _PM.sight=new THREE.MeshStandardMaterial({roughness:.08,metalness:0,map:canvasTex(96,96,(g,w,h)=>{g.fillStyle='#e9eef2';g.beginPath();g.arc(48,48,46,0,7);g.fill();g.fillStyle='#c98a1c';g.beginPath();g.arc(48,48,46,.18,Math.PI-.18);g.fill();g.strokeStyle='#333';g.lineWidth=2;g.beginPath();g.moveTo(14,40);g.lineTo(82,40);g.stroke();g.fillStyle='#333';g.font='700 12px Inter, Arial, sans-serif';g.textAlign='center';g.fillText('OIL',48,30)})});
+  _PM.gauge=tm(canvasTex(128,128,(g,w,h)=>{g.fillStyle='#f6f6f2';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#1d2430';g.lineWidth=2;for(let i=0;i<=20;i++){const a=Math.PI*.75+i/20*Math.PI*1.5,r1=i%5?50:44;g.beginPath();g.moveTo(64+Math.cos(a)*r1,64+Math.sin(a)*r1);g.lineTo(64+Math.cos(a)*57,64+Math.sin(a)*57);g.stroke()}
+    g.fillStyle='#1d2430';g.font='800 14px Inter, Arial, sans-serif';g.textAlign='center';g.fillText('VAC',64,92);g.fillStyle='#D4541A';g.fillRect(36,100,56,6)}),0xffffff,.4,0);
+  _PM.pumpLbl=tm(canvasTex(256,64,(g,w,h)=>{g.fillStyle='#15171c';g.fillRect(0,0,w,h);g.fillStyle='#D4541A';g.fillRect(0,0,10,h);g.fillStyle='#F5F0E8';g.font='800 30px Oswald, Arial, sans-serif';g.textBaseline='middle';g.fillText('VACUUM PUMP',22,34)}),0xffffff,.5,0);
+  return _PM}
+function wire(a,b,r,m){const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(UP,d.normalize());return add(o,false)}
+function cyx(r,h,m,x,y,z,axis){const o=Cy(r,r,h,m,x,y,z,false);if(axis==='x')o.rotation.z=Math.PI/2;else if(axis==='z')o.rotation.x=Math.PI/2;return o}
+function elecPanel(x,z){const n0=BUILD.group.children.length,P=PMs(),yc=1.32,W=.32,H=.40,D=.13,t=.008,zb=z-D/2,zf=z+D/2,y0=yc-H/2,y1=yc+H/2;
+  B(W,H,t,P.shell,x,yc,zb+t/2);B(t,H,D,P.shell,x-W/2+t/2,yc,z);B(t,H,D,P.shell,x+W/2-t/2,yc,z);B(W,t,D,P.shell,x,y1-t/2,z);B(W,t,D,P.shell,x,y0+t/2,z);
+  for(const[w,h,dx,dy]of[[W,.012,0,H/2-.006],[W,.012,0,-H/2+.006],[.012,H,-W/2+.006,0],[.012,H,W/2-.006,0]])B(w,h,.004,P.gasket,x+dx,yc+dy,zf-.002,false);
+  const zp=zb+t+.003;B(.29,.37,.004,P.plate,x,yc,zp,false);for(const sx of[-.132,.132])for(const sy of[-.172,.172])cyx(.004,.004,P.screw,x+sx,yc+sy,zp+.003,'z');
+  const zr=zp+.002,zc=zr+.011;
+  for(const ry of[1.43,1.285,1.165]){B(.228,.035,.0075,M.steel,x,ry,zr+.004,false);for(const s of[-1,1])B(.228,.005,.004,M.steel,x,ry+s*.0148,zr+.009,false)}
+  const duct=(w,h,cx,cy)=>{B(w,h,.04,P.duct,x+cx,cy,zr+.02,false);B(w+.002,h+.002,.004,P.ductC,x+cx,cy,zr+.041,false)};
+  duct(.27,.026,0,1.493);duct(.228,.024,0,1.357);duct(.228,.022,0,1.222);duct(.02,.29,-.125,1.35);duct(.02,.29,.125,1.35);
+  const WC=[P.brown,P.wblue,P.wblack,P.wgrey,P.brown,P.wred];let wi=0;const wc=()=>WC[(wi++)%WC.length];
+  const wUp=(px,ya,yb)=>wire(V(px,ya,zc+.02),V(px,yb,zc+.02),.0021,wc());
+  // fila 1: térmicas, controlador, temporizador, fuente
+  const mcb=(cx,poles,lab,levM)=>{const w=.018*poles,y=1.43;B(w-.001,.085,.045,P.white,x+cx,y,zc+.0225,false);B(w-.001,.045,.022,P.white,x+cx,y,zc+.056,false);
+    for(let i=0;i<poles;i++){const px=x+cx-w/2+.009+i*.018;B(.007,.016,.007,levM||P.dark,px,y+.004,zc+.07,false);Pl(.013,.008,lblMat(lab),px,y+.031,zc+.0452,0,0,false);
+      for(const ty of[y+.036,y-.036])cyx(.0032,.002,P.screw,px,ty,zc+.046,'z');wUp(px,y+.043,1.48);wUp(px,y-.043,1.369)}};
+  mcb(-.093,2,'C16',P.blue);mcb(-.057,1,'C10');mcb(-.039,1,'C6');
+  {const cx=.008,y=1.43;B(.072,.085,.045,P.dark,x+cx,y,zc+.0225,false);B(.066,.062,.014,P.dark,x+cx,y,zc+.052,false);
+    const disp=Pl(.052,.0228,P.lcdOff,x+cx,y+.01,zc+.0592,0,0,false);for(let i=0;i<4;i++)cyx(.0038,.004,P.grey,x+cx-.021+i*.014,y-.016,zc+.06,'z');
+    Pl(.03,.006,lblMat('SET  ▲  ▼  ⏻','#2a2d32','#c8ccd0',192,28,'700 18px Inter, Arial, sans-serif'),x+cx,y-.026,zc+.0592,0,0,false);for(let i=0;i<5;i++){wUp(x+cx-.028+i*.014,y+.043,1.48);wUp(x+cx-.028+i*.014,y-.043,1.369)}
+    var ctrlDisp=disp}
+  {const cx=.062,y=1.43;B(.0175,.085,.05,P.grey,x+cx,y,zc+.025,false);cyx(.006,.006,P.blue,x+cx,y+.008,zc+.053,'z');var tLed=Sp(.0022,P.ledOff,x+cx,y+.028,zc+.051);BUILD.solids.pop();Pl(.014,.007,lblMat('KT1'),x+cx,y-.02,zc+.0502,0,0,false);wUp(x+cx,y+.043,1.48);wUp(x+cx,y-.043,1.369)}
+  {const cx=.094,y=1.43;B(.036,.085,.05,P.grey,x+cx,y,zc+.025,false);for(let i=0;i<5;i++)B(.026,.002,.002,P.dark,x+cx,y+.03-i*.006,zc+.0505,false);Pl(.026,.01,lblMat('24V DC'),x+cx,y-.016,zc+.0502,0,0,false);var pLed=Sp(.0022,P.ledOff,x+cx+.01,y-.032,zc+.051);BUILD.solids.pop();wUp(x+cx-.008,y+.043,1.48);wUp(x+cx+.008,y-.043,1.369)}
+  // fila 2: contactor, relé térmico, relés, toma
+  let flag;{const cx=-.085,y=1.285;B(.045,.082,.062,P.white,x+cx,y,zc+.031,false);B(.03,.05,.02,P.grey,x+cx,y,zc+.071,false);flag=Pl(.009,.009,P.flagOff,x+cx,y+.005,zc+.0812,0,0,false);
+    Pl(.02,.008,lblMat('KM1'),x+cx,y-.016,zc+.0812,0,0,false);for(let i=0;i<3;i++){for(const ty of[y+.035,y-.035])cyx(.0032,.002,P.screw,x+cx-.014+i*.014,ty,zc+.0625,'z');wUp(x+cx-.014+i*.014,y+.041,1.345);wUp(x+cx-.014+i*.014,y-.041,1.233)}}
+  {const cx=-.035,y=1.274;B(.042,.06,.056,P.white,x+cx,y,zc+.028,false);cyx(.007,.005,P.blue,x+cx-.008,y+.008,zc+.058,'z');cyx(.0045,.005,P.red,x+cx+.01,y+.012,zc+.058,'z');cyx(.0045,.005,P.blue,x+cx+.01,y-.004,zc+.058,'z');
+    Pl(.02,.007,lblMat('F2'),x+cx,y-.02,zc+.0562,0,0,false);for(let i=0;i<3;i++)wUp(x+cx-.012+i*.012,y-.03,1.233)}
+  const rl=[];['K1','K2','K3'].forEach((lab,i)=>{const cx=.002+i*.02,y=1.285;B(.0175,.078,.022,P.dark,x+cx,y,zc+.011,false);B(.0155,.052,.03,P.clear,x+cx,y+.004,zc+.037,false);
+    cyx(.0048,.016,M.copper,x+cx,y,zc+.034);B(.012,.004,.012,M.steel,x+cx,y+.017,zc+.036,false);const led=Sp(.0022,P.ledOff,x+cx,y+.026,zc+.053);BUILD.solids.pop();rl.push(led);
+    Pl(.012,.006,lblMat(lab),x+cx,y-.031,zc+.0222,0,0,false);wUp(x+cx-.004,y+.039,1.345);wUp(x+cx+.004,y-.039,1.233)});
+  {const cx=.09,y=1.285;B(.045,.078,.05,P.white,x+cx,y,zc+.025,false);Pl(.036,.036,P.outlet,x+cx,y+.006,zc+.0502,0,0,false);wUp(x+cx-.008,y+.039,1.345);wUp(x+cx+.008,y-.039,1.233)}
+  // fila 3: borneras
+  for(let i=0;i<26;i++){const px=x-.105+i*.0072+.0036,m=i>=23?P.gy:i>=20?P.blue:P.grey;B(.0066,.042,.045,m,px,1.165,zc+.0225,false);cyx(.0022,.002,P.screw,px,1.18,zc+.0455,'z');cyx(.0022,.002,P.screw,px,1.15,zc+.0455,'z');
+    wire(V(px,1.186,zc+.02),V(px,1.211,zc+.02),.0021,i>=23?P.gy:i>=20?P.wblue:WC[i%4])}
+  Pl(.187,.008,P.terms,x-.105+.0936,1.165,zc+.0457,0,0,false);
+  // prensacables y cables que bajan
+  for(const gx of[-.08,0,.08]){cyx(.011,.016,P.black,x+gx,y0-.008,z,'y');const c=wire(V(x+gx,y0-.016,z),V(x+gx*.35,.02,z-.01),.0065,gx?P.wgrey:P.black);c.castShadow=true}
+  // seccionador y pilotos en el lateral derecho
+  Pl(.06,.06,P.iso,x+W/2+.0008,1.37,z,Math.PI/2,0,false);const lever=new THREE.Group();lever.position.set(x+W/2+.006,1.37,z);BUILD.group.add(lever);
+  {const b=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.01,24),P.black);b.rotation.z=Math.PI/2;lever.add(b);const h=new THREE.Mesh(new THREE.BoxGeometry(.012,.015,.062),P.red);h.position.x=.009;lever.add(h)}
+  const pil=(m,zz)=>{cyx(.013,.006,M.steel,x+W/2+.003,1.47,z+zz,'x');return cyx(.0095,.01,m,x+W/2+.007,1.47,z+zz,'x')};const led=pil(P.ledOff,-.028),fault=pil(P.redOff,.028);
+  // puerta abierta con esquema adentro
+  const door=new THREE.Group();door.position.set(x-W/2,yc,zf);door.rotation.y=-1.85;BUILD.group.add(door);
+  {const dp=new THREE.Mesh(rbox(W,H,.012,.006),P.shell);dp.position.set(W/2,0,.006);door.add(dp);BUILD.solids.push(dp);
+    for(const[w,h,dx,dy]of[[W-.02,.01,0,H/2-.015],[W-.02,.01,0,-H/2+.015],[.01,H-.02,-W/2+.015,0],[.01,H-.02,W/2-.015,0]]){const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,.004),P.gasket);g.position.set(W/2+dx,dy,-.002);door.add(g)}
+    const dg=new THREE.Mesh(new THREE.PlaneGeometry(.17,.21),P.diag);dg.rotation.y=Math.PI;dg.position.set(W/2,.02,-.0045);door.add(dg);
+    const pk=new THREE.Mesh(new THREE.BoxGeometry(.19,.08,.006),P.dark);pk.position.set(W/2,-.1,-.006);door.add(pk);
+    const wn=new THREE.Mesh(new THREE.PlaneGeometry(.07,.06),P.warn);wn.position.set(W/2,.12,.0125);door.add(wn);
+    const lk=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.012,20),P.black);lk.rotation.x=Math.PI/2;lk.position.set(W-.022,0,.017);door.add(lk);
+    for(const hy of[-.15,.15]){const hg=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.04,12),M.steel);hg.position.set(0,hy,0);door.add(hg)}}
+  col(x-W/2-.1,x-W/2+.02,zf,zf+.33);
+  function set(on){lever.rotation.x=on?-Math.PI/2:0;led.material=on?P.ledOn:P.ledOff;fault.material=P.redOff;ctrlDisp.material=on?P.lcdOn:P.lcdOff;flag.material=on?P.flagOn:P.flagOff;
+    rl[0].material=on?P.ledOn:P.ledOff;rl[1].material=on?P.ledOn:P.ledOff;rl[2].material=P.ledOff;tLed.material=on?P.ledOn:P.ledOff;pLed.material=P.ledOn}
+  BUILD.group.children.slice(n0).forEach(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius<.05)o.userData.ns=true}});
+  set(true);return{lever,led,set}}
+/* ---------- bomba de vacío ---------- */
+let PUMP=null,pumpG=null;const PUMPX=2.95,PUMPZ=2.05,PUMPR=.5;
+function vacPump(px,pz,ry){const P=PMs(),g=new THREE.Group();g.position.set(px,0,pz);g.rotation.y=ry;studio.add(g);
+  const mk=(geo,m,x,y,z,solid)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);if(solid)BUILD.solids.push(o);return o};
+  mk(rbox(.4,.022,.18,.008),P.dark,0,.032,0,true);for(const fx of[-.17,.17])for(const fz of[-.07,.07])mk(new THREE.CylinderGeometry(.016,.018,.022,16),P.rubber,fx,.011,fz);
+  const mot=mk(new THREE.CylinderGeometry(.075,.075,.19,40),P.motor,.07,.13,0,true);mot.rotation.z=Math.PI/2;
+  for(let i=0;i<8;i++){const f=mk(new THREE.CylinderGeometry(.079,.079,.004,40),P.motor,-.012+i*.021,.13,0);f.rotation.z=Math.PI/2}
+  const cap=mk(new THREE.CylinderGeometry(.079,.079,.028,40),P.dark,.178,.13,0);cap.rotation.z=Math.PI/2;
+  const back=mk(new THREE.CircleGeometry(.07,32),P.black,.19,.13,0);back.rotation.y=Math.PI/2;
+  const fan=new THREE.Group();fan.position.set(.192,.13,0);g.add(fan);for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.004,.06,.022),P.grey);b.position.y=.034;const h=new THREE.Group();h.rotation.x=i/5*Math.PI*2;b.rotation.y=.5;h.add(b);fan.add(h)}
+  const gr=mk(new THREE.CircleGeometry(.078,40),P.grille,.196,.13,0);gr.rotation.y=Math.PI/2;
+  for(const fz of[-.055,.055])mk(new THREE.BoxGeometry(.05,.07,.012),P.dark,.07,.06,fz);
+  mk(rbox(.135,.16,.15,.014),P.orange,-.085,.122,0,true);mk(rbox(.14,.012,.155,.004),P.dark,-.085,.205,0);
+  const shr=mk(new THREE.CylinderGeometry(.09,.09,.16,40,1,true,0,Math.PI),P.cream,.075,.135,0);shr.rotation.z=Math.PI/2;shr.rotation.y=Math.PI/2;shr.material=P.cream;shr.material.side=THREE.DoubleSide;
+  for(const s of[-1,1]){const lb=mk(new THREE.PlaneGeometry(.13,.032),P.pumpLbl,.07,.15,s*.0905);lb.rotation.y=s>0?0:Math.PI}
+  const sg=mk(new THREE.CircleGeometry(.022,28),P.sight,-.1535,.1,0);sg.rotation.y=-Math.PI/2;const sr=mk(new THREE.TorusGeometry(.024,.004,10,28),M.steel,-.153,.1,0);sr.rotation.y=Math.PI/2;
+  mk(new THREE.CylinderGeometry(.009,.009,.01,6),M.steel,-.12,.045,.05).rotation.x=Math.PI/2;
+  const ex=mk(new THREE.CylinderGeometry(.02,.022,.034,16),P.black,-.115,.228,.04);for(let i=0;i<6;i++)mk(new THREE.BoxGeometry(.003,.03,.046),P.black,-.115,.228,.04).rotation.y=i*Math.PI/6;
+  for(const[fz,r]of[[-.045,.008],[-.012,.011]]){mk(new THREE.CylinderGeometry(.012,.012,.014,6),P.brass,-.06,.218,fz);mk(new THREE.CylinderGeometry(r,r,.022,16),P.brass,-.06,.236,fz);mk(new THREE.CylinderGeometry(r*1.15,r*1.15,.008,16),fz<-.03?P.blue:P.yel,-.06,.25,fz)}
+  {const vk=mk(new THREE.BoxGeometry(.045,.008,.012),P.red,-.02,.222,-.03);vk.rotation.y=.4}
+  const gb=mk(new THREE.CylinderGeometry(.034,.034,.018,32),P.dark,-.035,.255,.035);gb.rotation.z=Math.PI/2;mk(new THREE.CylinderGeometry(.006,.006,.03,10),P.brass,-.035,.226,.035);
+  const gf=mk(new THREE.CircleGeometry(.03,32),P.gauge,-.045,.255,.035);gf.rotation.y=-Math.PI/2;const needle=new THREE.Group();needle.position.set(-.046,.255,.035);needle.rotation.y=-Math.PI/2;g.add(needle);
+  {const n=new THREE.Mesh(new THREE.BoxGeometry(.0025,.024,.001),P.red);n.position.y=.011;needle.add(n)}needle.rotation.z=0;
+  const cur=new THREE.CatmullRomCurve3([V(-.15,.21,0),V(-.13,.32,0),V(0,.345,0),V(.13,.32,0),V(.15,.21,0)]);mk(new THREE.TubeGeometry(cur,40,.011,10,false),P.black,0,0,0);
+  mk(new THREE.CylinderGeometry(.015,.015,.09,16),P.rubber,0,.345,0).rotation.z=Math.PI/2;
+  for(let k=0;k<2;k++){const hs=mk(new THREE.TorusGeometry(.075,.0065,10,48),P.yhose,.02+k*.012,.29,.015);hs.rotation.y=Math.PI/2+.2;hs.rotation.x=.25}
+  mk(new THREE.CylinderGeometry(.008,.008,.03,6),P.brass,.05,.22,.06).rotation.x=.6;
+  mk(new THREE.BoxGeometry(.012,.022,.03),P.red,.11,.2,.088);
+  {const cc=new THREE.CatmullRomCurve3([V(.2,.07,0),V(.26,.02,.05),V(.34,.006,.18),V(.18,.006,.3),V(.04,.006,.24)]);mk(new THREE.TubeGeometry(cc,50,.0045,8,false),P.black,0,0,0);mk(new THREE.BoxGeometry(.03,.02,.04),P.black,.03,.012,.24)}
+  const hit=mk(new THREE.SphereGeometry(.26,12,10),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),0,.17,0);hit.castShadow=false;
+  g.updateMatrixWorld(true);const o={g,fan,needle,hit,on:false,pos:hit.getWorldPosition(V()),base:g.position.clone(),nv:0};hit.userData.pump=o;
+  o.col=[0,0,0,0];BUILD.cols.push(o.col);footPump(o,px,pz,ry);
+  return o}
+function footPump(o,x,z,ry){const c=Math.cos(ry),s=Math.sin(ry),xs=[],zs=[];for(const[a,b]of[[-.24,-.15],[.24,-.15],[-.24,.15],[.24,.15]]){xs.push(x+a*c+b*s);zs.push(z-a*s+b*c)}o.col[0]=Math.min(...xs);o.col[1]=Math.max(...xs);o.col[2]=Math.min(...zs);o.col[3]=Math.max(...zs)}
+function movePump(x,z,ry){const p=PUMP;p.g.position.set(x,0,z);p.g.rotation.y=ry;p.base.set(x,0,z);p.g.updateMatrixWorld(true);p.pos.copy(p.hit.getWorldPosition(V()));footPump(p,x,z,ry)}
+function pumpHome(){if(!PUMP)return;PUMP.on=false;PUMP.near=false;movePump(PUMPX,PUMPZ,PUMPR)}
+function seeObj(hit,p,tg){for(const r of[.6,.9,1.2,1.5,1.9,2.3])for(let a=0;a<36;a++){const an=a/36*Math.PI*2,x=p.x+Math.cos(an)*r,z=p.z+Math.sin(an)*r,c=collide(x,z);if(Math.abs(c[0]-x)>1e-6||Math.abs(c[1]-z)>1e-6)continue;
+    const eye=V(x,1.65,z),d=p.clone().sub(eye);if(d.length()>2.75)continue;rayR.set(eye,d.normalize());rayR.far=4;const h=rayR.intersectObjects(tg,false);if(h.length&&h[0].object===hit)return true}return false}
+function findPumpSpot(){if(!PUMP)return null;const h=BUILD.hang,keep=[PUMP.g.position.x,PUMP.g.position.z,PUMP.g.rotation.y],L=BUILD.allLeaks||BUILD.leaks;let res=null;
+  const tg=studio.userData.solids.concat(BUILD.solids,[BUILD.port.hit,BUILD.mlo.hit,BUILD.mhi.hit,BUILD.sw.hit,BUILD.plate.hit,PUMP.hit],L.map(l=>l.hit));
+  const avoid=[BUILD.port.pos,BUILD.mlo.pos,BUILD.mhi.pos,BUILD.sw.pos].concat(L.map(l=>l.pos));PUMP.col[0]=PUMP.col[1]=PUMP.col[2]=PUMP.col[3]=-99;
+  outer:for(const r of[.6,.85,1.1,1.4,1.7])for(let a=0;a<20;a++){const an=a/20*Math.PI*2,x=h.x+Math.cos(an)*r,z=h.z+Math.sin(an)*r;
+    let ok=true;for(const[dx,dz]of[[0,0],[.22,.22],[-.22,.22],[.22,-.22],[-.22,-.22]]){const c=collide(x+dx,z+dz);if(Math.abs(c[0]-x-dx)>1e-6||Math.abs(c[1]-z-dz)>1e-6){ok=false;break}}if(!ok)continue;
+    if(avoid.some(q=>Math.hypot(q.x-x,q.z-z)<.55))continue;if(Math.hypot(BUILD.sw.pos.x-.3-x,BUILD.sw.pos.z+.25-z)<.55)continue;
+    const ry=Math.atan2(h.z-z,-(h.x-x));movePump(x,z,ry);scene.updateMatrixWorld(true);
+    if(!seeObj(PUMP.hit,PUMP.pos,tg))continue;if(!seeObj(BUILD.port.hit,BUILD.port.pos,tg))continue;if(!L.every(l=>seeObj(l.hit,l.pos,tg)))continue;res={x,z,ry};break outer}
+  movePump(keep[0],keep[1],keep[2]);return res}
+function placePump(){if(!PUMP||!BUILD.pumpSpot)return;const sp=BUILD.pumpSpot;movePump(sp.x,sp.z,sp.ry);PUMP.near=true;PUMP.on=false}
+function vacHoseOn(){const mg=BUILD.manifold&&BUILD.manifold.userData.mg;if(!mg)return;const hs=BUILD.manifold.userData.hoses;if(hs&&hs[2])hs[2].visible=false;
+  mg.updateMatrixWorld(true);PUMP.g.updateMatrixWorld(true);const a=mg.localToWorld(V(0,-.05,0)),b=PUMP.g.localToWorld(V(-.06,.262,-.045)),mid=a.clone().lerp(b,.5);mid.y=.05;
+  const c=new THREE.CatmullRomCurve3([a,a.clone().add(V(0,-.12,0)),a.clone().lerp(mid,.6).setY(Math.max(.1,a.y*.35)),mid,b.clone().lerp(mid,.35).setY(.08),b.clone().add(V(0,.07,0)),b]);
+  const t=new THREE.Mesh(new THREE.TubeGeometry(c,80,.008,8,false),M.hoseY);t.castShadow=true;BUILD.group.add(t);BUILD.vacHose=t}
+function vacHoseOff(){if(BUILD.vacHose){BUILD.group.remove(BUILD.vacHose);BUILD.vacHose.geometry.dispose();BUILD.vacHose=null}const hs=BUILD.manifold&&BUILD.manifold.userData.hoses;if(hs&&hs[2])hs[2].visible=true}
+const vacStep=()=>S.step===1&&!S.vacDone&&!EQ[S.eq].noK11;
+function pumpAct(){if(!(vacStep()&&PUMP.near)){pumpSet(!PUMP.on);return}
+  if(!BUILD.vacHose){vacHoseOn();points(20,tr('vacHoseM'));beep(520,.08,'triangle');buzz(30);return}
+  if(!PUMP.on){PUMP.on=true;S.vacMsg=false;showMsg(tr('vacStart'),1800,'i');beep(330,.08,'square',.05);buzz(30);return}
+  PUMP.on=false;if(S.vac>=1){S.vacDone=true;vacHoseOff();points(60,tr('vacDoneM'));buzz(60);beep(660,.1,'triangle');beep(880,.14,'triangle',.12,.1);if(CFG.auto)setTool('k11',true)}else{showMsg(tr('vacPause'),2200,'bad');beep(200,.08,'square',.05)}}
+function pumpSet(on){if(!PUMP)return;PUMP.on=on;showMsg(tr(on?'pumpOnM':'pumpOffM'),1400,'i');beep(on?330:200,.08,'square',.05);buzz(30)}
+function pumpTick(dt){const p=PUMP;if(!p)return;if(S.playing&&vacStep()&&p.on&&BUILD.vacHose){S.vac=Math.min(1,S.vac+dt/8);if(S.vac>=1&&!S.vacMsg){S.vacMsg=true;showMsg(tr('vacReady'),2600,'ok');buzz(50)}}if(p.on){p.fan.rotation.x+=dt*55;p.g.position.set(p.base.x+(Math.random()-.5)*.0012,(Math.random()-.5)*.0008,p.base.z+(Math.random()-.5)*.0012)}else p.g.position.copy(p.base);
+  p.nv+=((p.on?1:0)-p.nv)*Math.min(1,dt*(p.on?.35:1.2));p.needle.rotation.z=-p.nv*Math.PI*1.35;if(pumpG)pumpG.gain.value=p.on&&S.playing&&CFG.sound?.045:0}
+function sw(x,z){Cy(.03,.03,1.12,M.steel,x,.56,z);Cy(.11,.12,.02,M.steel,x,.01,z);const pn=elecPanel(x,z),lever=pn.lever,led=pn.led;
+  const hit=new THREE.Mesh(new THREE.SphereGeometry(.21,10,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hit.position.set(x,1.32,z+.02);BUILD.group.add(hit);
+  {const e=BUILD.eq,k=e.btu/1000,t=e.btu/12000,tx=canvasTex(192,120,(g,w,h)=>{g.fillStyle='#d9dde2';g.fillRect(0,0,w,h);g.strokeStyle='#5a6068';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#D4541A';g.fillRect(3,3,w-6,26);
+      g.fillStyle='#fff';g.font='800 17px Inter, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BTU / TR',w/2,17);g.fillStyle='#15171c';g.font='800 34px Inter, Arial, sans-serif';g.fillText(k+'K BTU/H',w/2,62);
+      g.font='700 22px Inter, Arial, sans-serif';g.fillText((t%1?t.toFixed(1):t)+' TR · '+(t%1?t.toFixed(1):t)+' TON',w/2,96)});
+    const pl=Pl(.17,.106,new THREE.MeshBasicMaterial({map:tx}),x,.98,z+.034,0,0,false);
+    const ph=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));ph.position.set(x,.98,z+.04);BUILD.group.add(ph);const po={hit:ph,pos:V(x,.98,z+.035)};ph.userData.plate=po;BUILD.plate=po}
+  const o={lever,led,hit,set:pn.set,pos:V(x,1.32,z+.02)};hit.userData.sw=o;BUILD.sw=o;col(x-.17,x+.19,z-.08,z+.08)}
+
+/* ---------- el set: estudio oscuro con detalles naranja ---------- */
+const studio=new THREE.Group();scene.add(studio);
+{const W=12,D=10,H=4.2;BUILD={group:studio,solids:[],cols:[],leaks:[]};
+  const fl=rep(TX.floor,4,3.3);Pl(W,D,tm(fl,0x2a2c31,.32,.25),0,0,0,0,-Math.PI/2).receiveShadow=true;
+  Pl(W,D,basic(0x0b0c10),0,H,0,0,Math.PI/2,false);
+  [[0,-D/2,0,W],[0,D/2,Math.PI,W],[-W/2,0,Math.PI/2,D],[W/2,0,-Math.PI/2,D]].forEach(([x,z,r,len])=>{
+    Pl(len,H,tm(rep(TX.slats,len/1.4,1),0xffffff,.7,.1),x,H/2,z,r);
+    const s=Pl(len,.035,M.orange,x,.03,z,r,0,false);s.translateZ(.01);const t=Pl(len,.03,M.orange,x,H-.08,z,r,0,false);t.translateZ(.01)});
+  B(W-.4,.01,.04,M.orange,0,.005,1.2,false);
+  const logoMat=new THREE.MeshBasicMaterial({color:0xD4541A});
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.06,48),M.orange);disc.rotation.x=Math.PI/2;disc.position.set(-2.6,3.0,-4.96);studio.add(disc);const face=new THREE.Mesh(new THREE.CircleGeometry(.5,48),logoMat);face.position.set(-2.6,3.0,-4.929);studio.add(face);
+  new THREE.TextureLoader().load('img/logo.png',t=>{logoMat.map=t;logoMat.color.set(0xffffff);logoMat.transparent=true;logoMat.needsUpdate=true});
+  const r1=new THREE.PointLight(0xD4541A,.9,9);r1.position.set(0,.4,1.4);studio.add(r1);
+  const r2=new THREE.PointLight(0xffe9d6,.55,12);r2.position.set(1.5,3.6,-1);studio.add(r2);
+  {const mat=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4.2),tm(mk(256,256,(g,w,h)=>{g.fillStyle='#17191d';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=(y/16%2)*8;x<w;x+=16){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x,y,8,3)}noise(g,w,h,8,.15)},[6,4]),0xffffff,.85));
+    mat.rotation.x=-Math.PI/2;mat.position.set(0,.004,-2.5);mat.receiveShadow=true;studio.add(mat);
+    const edge=new THREE.Mesh(new THREE.PlaneGeometry(6.5,.05),M.orange);edge.rotation.x=-Math.PI/2;edge.position.set(0,.005,-.38);studio.add(edge);
+    const cx=3.6,cz=1.2,cart=new THREE.Group();cart.position.set(cx,0,cz);studio.add(cart);const cs=std(0xb8432a,.45,.4);cs.color.convertSRGBToLinear();
+    for(const[dx,dz]of[[-.32,-.2],[.32,-.2],[-.32,.2],[.32,.2]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.86,16),M.steel);l.position.set(dx,.47,dz);cart.add(l);const wh=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.03,20),M.black);wh.rotation.z=Math.PI/2;wh.position.set(dx,.035,dz);cart.add(wh)}
+    for(const y of[.22,.58,.9]){const sh=new THREE.Mesh(rbox(.72,.03,.48,.01),y>.8?M.cream:cs);sh.position.y=y;cart.add(sh)}
+    const bt=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5});new THREE.TextureLoader().load('img/box-2in1.png',t=>{t.encoding=THREE.sRGBEncoding;bt.map=t;bt.needsUpdate=true});
+    const bx=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.07),[M.cream,M.cream,M.cream,M.cream,bt,M.cream]);bx.position.set(-.15,1.015,0);bx.rotation.y=-.5;cart.add(bx);
+    const tb=new THREE.Mesh(rbox(.3,.12,.16,.015),cs);tb.position.set(.15,.975,.05);cart.add(tb);const hd=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.24,10),M.steel);hd.rotation.z=Math.PI/2;hd.position.set(.15,1.06,.05);cart.add(hd);
+    cart.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});BUILD.cols.push([cx-.4,cx+.4,cz-.28,cz+.28])}
+  PUMP=vacPump(PUMPX,PUMPZ,PUMPR);
+  studio.userData={solids:BUILD.solids,lamps:[[r1,.9],[r2,.55]],cols:BUILD.cols};BUILD=null}
+
+/* ---------- productos dentro de los equipos ---------- */
+function canTex(c1,c2,label){return mk(64,128,(g,w,h)=>{g.fillStyle=c1;g.fillRect(0,0,w,h);g.fillStyle=c2;g.beginPath();g.moveTo(0,70);for(let x=0;x<=w;x+=4)g.lineTo(x,62+Math.sin(x/9)*8);g.lineTo(w,90);for(let x=w;x>=0;x-=4)g.lineTo(x,84+Math.sin(x/9+1)*6);g.fill();
+  g.fillStyle='#fff';g.font='800 15px Inter, Arial, sans-serif';g.textAlign='center';g.save();g.translate(w/2,40);g.fillText(label,0,0);g.restore();g.fillStyle='#c9ced4';g.fillRect(0,0,w,7);g.fillRect(0,h-7,w,7);noise(g,w,h,8,.06)})}
+const CANM=[['#c4262e','#ffffff','COLA'],['#2f6fd0','#d9ecff','FRESH'],['#3f9a3a','#f1f7c8','LIMA'],['#e08a1c','#fff2d6','NARAN']].map(([a,b,l])=>tm(canTex(a,b,l),0xffffff,.28,.55));
+const canGeo=new THREE.CylinderGeometry(.031,.031,.115,18);
+function inst(geo,mats,list){const by=mats.map(()=>[]);list.forEach((m,i)=>by[i%mats.length].push(m));const d=new THREE.Object3D();
+  by.forEach((arr,k)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,mats[k],arr.length);arr.forEach(([x,y,z,ry,sx,sy,sz],i)=>{d.position.set(x,y,z);d.rotation.set(0,ry||0,0);d.scale.set(sx||1,sy||1,sz||1);d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.castShadow=true;im.receiveShadow=true;BUILD.group.add(im)})}
+function cans(x0,x1,y,z0,z1,nx,nz){const l=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)l.push([x0+(x1-x0)*(nx>1?i/(nx-1):.5),y+.0575,z0+(z1-z0)*(nz>1?j/(nz-1):.5),Math.random()*6]);l.sort(()=>Math.random()-.5);inst(canGeo,CANM,l)}
+TX.meat=mk(128,128,(g,w,h)=>{g.fillStyle='#9a2026';g.fillRect(0,0,w,h);noise(g,w,h,16,.25,'multiply');g.strokeStyle='rgba(250,236,226,.75)';for(let i=0;i<14;i++){g.lineWidth=1+rnd()*3;g.beginPath();let x=rnd()*w,y=rnd()*h;g.moveTo(x,y);for(let k=0;k<5;k++){x+=(rnd()-.5)*40;y+=(rnd()-.5)*40;g.lineTo(x,y)}g.stroke()}speck(g,w,h,200,1.5,['rgba(60,0,0,.35)','rgba(255,220,210,.3)'])});
+M.meat=tm(TX.meat,0xffffff,.45,0);M.fat=std(0xf1e4d2,.6);M.tray=std(0xf4f4f2,.5);M.wood=std(0x8a6a45,.85);M.wood.color.convertSRGBToLinear();
+const CARTM=[0xf2f2f2,0x4aa3ff,0xffc93c,0xe85d75].map(c=>{const m=std(c,.6);m.color.convertSRGBToLinear();return m});const cartGeo=new THREE.BoxGeometry(.07,.13,.07);
+function cartons(x0,x1,y,z0,z1,nx,nz){const l=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)l.push([x0+(x1-x0)*i/(nx-1),y+.065,z0+(z1-z0)*(nz>1?j/(nz-1):.5)]);inst(cartGeo,CARTM,l)}
+function halfBeef(x,yTop,z,ry){const g=new THREE.Group();g.position.set(x,yTop,z);g.rotation.y=ry||0;const hk=new THREE.Mesh(new THREE.TorusGeometry(.03,.005,8,16,Math.PI*1.5),M.steel);hk.position.y=-.03;g.add(hk);
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),M.meat);m.scale.set(.15,.42,.09);m.position.y=-.5;g.add(m);const f=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),M.fat);f.scale.set(.12,.3,.05);f.position.set(0,-.48,.05);g.add(f);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.12,10),M.fat);b.position.y=-.1;g.add(b);g.traverse(o=>{if(o.isMesh)o.castShadow=true});BUILD.group.add(g)}
+function meatTray(x,y,z){B(.2,.02,.15,M.tray,x,y+.01,z,false);const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),M.meat);m.scale.set(.08,.025,.055);m.position.set(x,y+.035,z);m.rotation.y=Math.random();BUILD.group.add(m);const w=new THREE.Mesh(new THREE.BoxGeometry(.2,.004,.15),M.glass);w.position.set(x,y+.06,z);BUILD.group.add(w)}
+/* ---------- fugas al azar ---------- */
+const rayR=new THREE.Raycaster();
+function reachable(p){const sol=studio.userData.solids.concat(BUILD.solids);for(const r of[.7,1.1,1.6,2.1])for(let a=0;a<16;a++){const an=a/16*Math.PI*2,x=p.x+Math.cos(an)*r,z=p.z+Math.sin(an)*r,c=collide(x,z);if(Math.abs(c[0]-x)>1e-6||Math.abs(c[1]-z)>1e-6)continue;
+    const eye=V(x,1.65,z),d=p.clone().sub(eye),L=d.length();if(L>3.1)continue;rayR.set(eye,d.normalize());rayR.far=L-.05;if(!rayR.intersectObjects(sol,false).length)return true}return false}
+function aimable(L){const tg=studio.userData.solids.concat(BUILD.solids,[BUILD.port.hit,BUILD.mlo.hit,BUILD.mhi.hit,BUILD.sw.hit,BUILD.plate.hit],BUILD.leaks.map(l=>l.hit)),p=L.pos;
+  for(const r of[.6,.9,1.2,1.5,1.9,2.3])for(let a=0;a<36;a++){const an=a/36*Math.PI*2,x=p.x+Math.cos(an)*r,z=p.z+Math.sin(an)*r,c=collide(x,z);if(Math.abs(c[0]-x)>1e-6||Math.abs(c[1]-z)>1e-6)continue;
+    const eye=V(x,1.65,z),d=p.clone().sub(eye);if(d.length()>3.1)continue;rayR.set(eye,d.normalize());rayR.far=4;const h=rayR.intersectObjects(tg,false);if(h.length&&h[0].object===L.hit)return true}return false}
+function extraLeaks(){scene.updateMatrixWorld(true);const orig=BUILD.leaks.slice(),cv=BUILD.cover,avoid=[BUILD.port.pos,BUILD.mlo.pos,BUILD.mhi.pos,BUILD.sw.pos,BUILD.plate.pos];let sd=BUILD.leaks.length*31+BUILD.pipes.length*7+3;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const want={micro:2,big:2};let tries=0;
+  while((want.micro||want.big)&&tries<220){tries++;const sg=BUILD.pipes[Math.floor(r()*BUILD.pipes.length)];if(!sg||sg.r<.006||sg.r>.03||sg.a.distanceTo(sg.b)<.1)continue;
+    const p=sg.a.clone().lerp(sg.b,.15+r()*.7);if(p.y<.12||p.y>2.9)continue;if(avoid.some(q=>q.distanceTo(p)<.22))continue;if(BUILD.leaks.some(L=>L.pos.distanceTo(p)<.2))continue;
+    if(cv){const h=cv.size.clone().multiplyScalar(.5).addScalar(.06);if(Math.abs(p.x-cv.home.x)<h.x&&Math.abs(p.y-cv.home.y)<h.y&&Math.abs(p.z-cv.home.z)<h.z)continue}
+    if(!reachable(p))continue;const k=want.micro?(want.big&&r()<.5?'big':'micro'):'big';const L=leak(k,p.x,p.y,p.z);scene.updateMatrixWorld(true);if(!aimable(L)){BUILD.group.remove(L.g);BUILD.leaks.splice(BUILD.leaks.indexOf(L),1);continue}want[k]--;L.extra=true}
+  BUILD.allLeaks=BUILD.leaks.slice();BUILD.orig=orig}
+function chooseLeaks(force){const all=BUILD.allLeaks;let pick;
+  if(force)pick=force.map(i=>all[i]).filter(Boolean);
+  else if(S.tut||!bestOf(EQ[S.eq].id))pick=BUILD.orig.slice();
+  else{pick=[];for(const k of['micro','big']){const need=BUILD.orig.filter(L=>L.kind===k).length,pool=all.filter(L=>L.kind===k).sort(()=>Math.random()-.5);pick.push(...pool.slice(0,need))}}
+  all.forEach(L=>L.g.visible=pick.includes(L));BUILD.leaks=pick;S.moved=pick.some(L=>L.extra)}
+/* ---------- cajas K11 escondidas ---------- */
+const boxMat=new THREE.MeshBasicMaterial({color:0xffffff});new THREE.TextureLoader().load('img/box-2in1.png',t=>{t.encoding=THREE.sRGBEncoding;boxMat.map=t;boxMat.needsUpdate=true});
+function makeBoxes(i){let sd=i*7919+13;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const out=[];let tries=0;
+  while(out.length<3&&tries<500){tries++;const x=-5.2+r()*10.4,z=-4.6+r()*8.6;const c=collide(x,z);if(Math.abs(c[0]-x)>1e-6||Math.abs(c[1]-z)>1e-6)continue;
+    if(Math.hypot(x,z-3.2)<1.6||out.some(o=>Math.hypot(o.x-x,o.z-z)<2.2))continue;
+    const g=new THREE.Group();g.position.set(x,.32,z);const b=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.06),[M.cream,M.cream,M.cream,M.cream,boxMat,boxMat]);g.add(b);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.17,.008,8,32),M.orange);ring.rotation.x=Math.PI/2;ring.position.y=-.28;g.add(ring);BUILD.group.add(g);out.push({g,x,z,taken:false})}
+  BUILD.boxes=out}
+/* ---------- tapa de válvulas con tornillos ---------- */
+const COVER_FACE={'ice-machine':'+x','reach-in':'+x'};
+const shTex=canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const coverLbl=new THREE.MeshBasicMaterial({map:canvasTex(160,48,(g,w,h)=>{g.fillStyle='#D4541A';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='800 22px Inter, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SERVICE',w/2,h/2+1)})});
+function makeCover(face){const pts=[BUILD.port.pos,BUILD.mlo.pos,BUILD.mhi.pos],mn=V(1e9,1e9,1e9),mx=V(-1e9,-1e9,-1e9);pts.forEach(p=>{mn.min(p);mx.max(p)});
+  mn.sub(V(.09,.1,.09));mx.add(V(.09,.1,.09));const ax=face[1],sg=face[0]==='+'?1:-1;if(sg>0)mx[ax]+=.03;else mn[ax]-=.03;mn.y=Math.max(mn.y,.03);
+  const size=mx.clone().sub(mn),ctr=mn.clone().add(mx).multiplyScalar(.5),g=new THREE.Group();g.position.copy(ctr);BUILD.group.add(g);
+  const box=new THREE.Mesh(rbox(size.x,size.y,size.z,.018),M.cream);g.add(box);const n=V(0,0,0);n[ax]=sg;const u=ax==='x'?V(0,0,1):V(1,0,0),hu=(ax==='x'?size.z:size.x)/2,hy=size.y/2,front=n.clone().multiplyScalar(size[ax]/2+.001);
+  const lb=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(.14,hu*1.3),Math.min(.042,hy*.5)),coverLbl);lb.position.copy(front).add(V(0,hy*.15,0));lb.lookAt(lb.position.clone().add(n));g.add(lb);
+  for(let i=0;i<3;i++){const sl=new THREE.Mesh(new THREE.BoxGeometry(ax==='x'?.002:hu*1.1,.006,ax==='x'?hu*1.1:.002),M.inner);sl.position.copy(front).add(V(0,-hy*.25-i*.018,0));g.add(sl)}
+  const screws=[];for(const[su,sv]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const lp=front.clone().addScaledVector(u,su*(hu-.032)).add(V(0,sv*(hy-.032),0)).addScaledVector(n,.004);
+    const sc=new THREE.Group();sc.position.copy(lp);sc.quaternion.setFromUnitVectors(UP,n);const hd=new THREE.Mesh(new THREE.CylinderGeometry(.012,.011,.008,24),M.steel);sc.add(hd);
+    for(const r of[0,Math.PI/2]){const sl=new THREE.Mesh(new THREE.BoxGeometry(.016,.003,.0025),M.black);sl.position.y=.0045;sl.rotation.y=r;sc.add(sl)}
+    const th=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.02,10),M.steel);th.position.y=-.012;sc.add(th);g.add(sc);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hit.position.copy(lp);g.add(hit);
+    const o={g:sc,hit,pos:ctr.clone().add(lp),home:lp.clone(),hq:sc.quaternion.clone(),t:0,out:false,vel:null};hit.userData.screw=o;screws.push(o)}
+  BUILD.cover={g,screws,n,u,home:ctr.clone(),size,ax,anim:0}}
+function resetCover(){const c=BUILD.cover;c.anim=0;c.g.position.copy(c.home);c.g.quaternion.identity();c.g.visible=true;
+  c.screws.forEach(o=>{if(o.g.parent!==c.g)c.g.add(o.g);o.g.position.copy(o.home);o.g.quaternion.copy(o.hq);o.t=0;o.out=false;o.vel=null;o.g.visible=true})}
+function animCover(dt){const c=BUILD.cover;if(!c)return;
+  c.screws.forEach(o=>{if(!o.out&&o.t>0){const k=Math.min(1,o.t/.55);o.g.position.copy(o.home).addScaledVector(c.n,.016*k);o.g.quaternion.copy(o.hq);o.g.rotateY(k*14)}
+    if(o.vel){o.vel.y-=9.8*dt;o.g.position.addScaledVector(o.vel,dt);o.g.rotation.x+=dt*9;o.g.rotation.z+=dt*5;if(o.g.position.y<=.01){o.g.position.y=.01;o.g.rotation.set(Math.PI/2,0,Math.random()*3);o.vel=null}}});
+  if(c.anim>0&&c.anim<1){c.anim=Math.min(1,c.anim+dt/1.1);const a=c.anim,out=c.home.clone().addScaledVector(c.n,.16),fl=c.home.clone().addScaledVector(c.n,.62);fl.y=c.size[c.ax]/2+.003;
+    if(a<.3){c.g.position.lerpVectors(c.home,out,a/.3)}else{const k=(a-.3)/.7,e=k*k*(3-2*k);c.g.position.lerpVectors(out,fl,e);c.g.position.y+=Math.sin(k*Math.PI)*.08;c.g.quaternion.setFromAxisAngle(c.u.clone().multiplyScalar(c.ax==='x'?-c.n.x:c.n.z),-e*Math.PI/2)}}}
+/* ---------- piezas que se repiten ---------- */
+function condenser(X,Z,open){B(1.04,.08,1.04,M.inner,X,.04,Z);for(const dx of[-.485,.485])for(const dz of[-.485,.485])B(.07,.86,.07,M.cream,X+dx,.51,Z+dz);
+  B(1.04,.07,1.04,M.cream,X,.975,Z);fan(X,1.012,Z,.4,'y');
+  B(.9,.8,.02,M.fins,X,.5,Z-.49);B(.02,.8,.9,M.fins,X-.49,.5,Z);B(.02,.8,.9,M.fins,X+.49,.5,Z);if(!open)B(.9,.8,.02,M.fins,X,.5,Z+.49);
+  pipe(V(X+.5,.22,Z+.3),V(X+.62,.22,Z+.3),.026,M.brass);pipe(V(X+.5,.32,Z+.3),V(X+.62,.32,Z+.3),.03,M.brass);col(X-.55,X+.68,Z-.55,Z+.55)}
+function airHandler(X,Z){B(.78,1.25,.68,M.cream,X,.625,Z);B(.5,.25,.01,M.slots,X,.95,Z+.345,false);B(.5,.25,.01,M.slots,X,.35,Z+.345,false);
+  B(.78,.65,.04,M.cream,X,1.575,Z-.32);B(.04,.65,.68,M.cream,X-.37,1.575,Z);B(.04,.65,.68,M.cream,X+.37,1.575,Z);B(.78,.04,.68,M.cream,X,1.88,Z);
+  B(.7,.6,.01,M.inner,X,1.575,Z-.295,false);B(.7,.02,.62,M.inner,X,1.26,Z,false);
+  const a=B(.02,.6,.5,M.fins,X-.14,1.56,Z-.05);a.rotation.z=-.42;const b=B(.02,.6,.5,M.fins,X+.14,1.56,Z-.05);b.rotation.z=.42;
+  B(.78,.42,.68,M.steel,X,2.11,Z);Cy(.17,.17,.36,M.steel,X,2.49,Z);Sp(.17,M.steel,X,2.67,Z);pipe(V(X,2.67,Z),V(X,2.67,-5),.17,M.steel);col(X-.42,X+.42,Z-.37,Z+.37)}
+function lineSet(x0,z0,xr,zr){path([[x0,.32,z0],[-.5,.32,z0],[-.5,.05,z0],[xr+.08,.05,z0],[xr+.08,.05,zr],[xr+.08,1.45,zr],[xr+.3,1.45,zr]],.028,M.foam);
+  path([[x0,.22,z0+.08],[-.56,.22,z0+.08],[-.56,.11,z0+.08],[xr,.11,z0+.08],[xr,.11,zr+.1],[xr,1.4,zr+.1],[xr+.3,1.4,zr+.1]],.012,M.copper)}
+
+/* =================== LOS 8 EQUIPOS DE LOS VIDEOS =================== */
+const EQ=[
+{id:'central-ac',name:{en:'Central AC',es:'Central AC'},par:70,
+ hint:{en:'Two leaks: one in the A-coil and one on the line set.',es:'Dos fugas: una en el evaporador en A y otra en la línea.'},
+ tip:{en:'Micro-leaks often hide in the A-coil. A brazed joint that keeps leaking on the line set needs a repair.',es:'Las microfugas suelen esconderse en el evaporador en A. Una soldadura de la línea que sigue perdiendo necesita reparación.'},
+ build(){condenser(-1.7,-2.4,false);airHandler(1.3,-3.1);lineSet(-1.08,-2.1,.6,-3.1);brazed(.6,.95,-3.0);
+  access(-.75,.32,-2.1);valves(-1.14,-2.1);man([-1.14,.32,-1.96],[-1.14,.22,-1.96],[-1.0,1.0,-1.72]);sw(-2.75,-1.9);leak('micro',1.16,1.46,-2.9);leak('big',.6,.97,-2.98);return V(0,3,-2.6)}},
+{id:'heat-pump',name:{en:'Heat pump',es:'Bomba de calor'},par:70,
+ hint:{en:'Look inside the open outdoor unit and along its coil.',es:'Mirá adentro de la unidad exterior abierta y a lo largo de su serpentina.'},
+ tip:{en:'Check the reversing valve joints and the coil headers on the outdoor unit.',es:'Revisá las uniones de la válvula inversora y los cabezales de la serpentina exterior.'},
+ build(){const X=-1.7,Z=-2.4;condenser(X,Z,true);B(.9,.01,.9,M.inner,X,.085,Z,false);
+  Cy(.15,.15,.42,M.black,X-.15,.29,Z-.05);Sp(.15,M.black,X-.15,.5,Z-.05,.4);Cy(.08,.08,.4,M.black,X+.2,.28,Z-.15);Sp(.08,M.black,X+.2,.48,Z-.15,.5);
+  const rv=Cy(.035,.035,.18,M.brass,X+.05,.62,Z+.1);rv.rotation.z=Math.PI/2;
+  path([[X-.15,.55,Z-.05],[X-.15,.62,Z+.1],[X-.04,.62,Z+.1]],.011,M.copper);path([[X+.14,.62,Z+.1],[X+.2,.62,Z+.1],[X+.2,.52,Z-.15]],.011,M.copper);
+  path([[X+.05,.62,Z+.1],[X+.05,.78,Z+.1],[X+.05,.78,Z-.42]],.011,M.copper);path([[X-.53,.3,Z+.3],[X-.53,.85,Z+.3]],.014,M.copper);for(let y=.38;y<.85;y+=.12)pipe(V(X-.53,y,Z+.3),V(X-.5,y,Z+.36),.006,M.copper);
+  airHandler(1.3,-3.1);lineSet(X+.62,Z+.3,.6,-3.1);
+  access(-.75,.32,-2.1);valves(-1.14,-2.1);man([-1.14,.32,-1.96],[-1.14,.22,-1.96],[-1.0,1.0,-1.72]);sw(-2.75,-1.9);leak('micro',X+.15,.62,Z+.12);leak('big',X-.56,.6,Z+.3);return V(-.3,3,-2.6)}},
+{id:'ice-machine',name:{en:'Ice machine',es:'Máquina de hielo'},par:60,
+ hint:{en:'Both leaks are in the right compartment of the head unit.',es:'Las dos fugas están en el compartimento derecho del cabezal.'},
+ tip:{en:'Check the valves next to the evaporator and the compressor joints.',es:'Revisá las válvulas junto al evaporador y las uniones del compresor.'},
+ build(){const X=0,Z=-2.8;
+  B(1.0,.85,.6,M.steel,X,.5,Z-.09);B(1.0,.12,.18,M.steel,X,.86,Z+.3);B(1.0,.12,.18,M.steel,X,.14,Z+.3);B(.07,.85,.18,M.steel,X-.465,.5,Z+.3);B(.07,.85,.18,M.steel,X+.465,.5,Z+.3);
+  B(.86,.6,.01,M.inner,X,.5,Z+.215,false);B(.86,.6,.01,M.glass,X,.5,Z+.385,false);
+  for(let i=0;i<16;i++){const c=B(.07,.07,.07,M.ice,X-.38+Math.random()*.76,.24+Math.random()*.16,Z+.25+Math.random()*.1,false);c.rotation.set(Math.random()*3,Math.random()*3,0)}
+  for(const dx of[-.42,.42])for(const dz of[-.3,.3])Cy(.035,.035,.06,M.black,X+dx,.035,Z+dz);
+  B(1.0,.8,.04,M.cream,X,1.325,Z-.37);B(.04,.8,.78,M.cream,X-.48,1.325,Z);B(.04,.8,.78,M.cream,X+.48,1.325,Z);B(1.0,.04,.78,M.cream,X,1.705,Z);B(1.0,.03,.78,M.inner,X,.94,Z);
+  B(.03,.76,.74,M.inner,X+.05,1.325,Z,false);B(.92,.76,.01,M.inner,X,1.325,Z-.345,false);
+  B(.4,.5,.03,M.iceGrid,X-.2,1.38,Z-.25);B(.4,.06,.2,M.steel,X-.2,1.08,Z-.15);
+  Sp(.13,M.black,X+.3,1.07,Z-.1,.85);B(.06,.08,.06,M.brass,X+.3,1.55,Z-.15);B(.07,.07,.07,M.black,X+.3,1.62,Z-.15);
+  path([[X+.3,1.17,Z-.1],[X+.3,1.4,Z-.15],[X+.3,1.51,Z-.15]],.01,M.copper);path([[X+.33,1.55,Z-.15],[X+.42,1.55,Z-.15],[X+.42,1.2,Z-.2],[X+.42,1.0,Z-.2]],.01,M.copper);
+  path([[X+.27,1.55,Z-.15],[X+.08,1.55,Z-.15],[X+.08,1.62,Z-.28],[X,1.62,Z-.28]],.008,M.copper);brazed(X+.3,1.27,Z-.12);
+  pipe(V(X+.5,1.1,Z+.2),V(X+.6,1.1,Z+.2),.012,M.copper);col(X-.55,X+.68,Z-.42,Z+.42);
+  port(X+.6,1.1,Z+.2);pipe(V(X+.5,1.0,Z-.05),V(X+.6,1.0,Z-.05),.01,M.copper);pipe(V(X+.5,1.22,Z-.05),V(X+.6,1.22,Z-.05),.01,M.copper);man([X+.62,1.0,Z-.05],[X+.62,1.22,Z-.05],[X+.8,1.5,Z+.45]);sw(X+1.15,Z-.6);
+  {const f=fan(X-.505,1.32,Z+.05,.2);f.rotation.y=-Math.PI/2;for(let y=1.02;y<1.66;y+=.05)if(Math.abs(y-1.32)>.22)B(.01,.02,.5,M.grille,X-.505,y,Z+.05,false)}
+  const wat=Pl(.36,.46,M.water,X-.2,1.38,Z-.233,0,0,false);
+  const cubes=[];for(let i=0;i<9;i++){const c=B(.055,.055,.055,M.ice,X,-5,Z+.3,false);c.visible=false;c.userData={t:-i*.42,x:0,z:0,land:.4,ry:0};cubes.push(c)}
+  const slide=[];for(let i=0;i<4;i++){const c=B(.05,.05,.03,M.ice,X-.2,-5,Z-.215,false);c.visible=false;c.userData={t:-i*.9};slide.push(c)}
+  BUILD.anim.push((dt,on)=>{wat.visible=on;if(on)TX.water.offset.y+=dt*.9;
+    slide.forEach(c=>{const u=c.userData;if(u.t<0&&!on)return;u.t+=dt;if(u.t<0){c.visible=false;return}const k=u.t/1.4;if(k>=1){u.t=-.6-Math.random()*1.2;c.visible=false;return}c.visible=true;c.position.set(X-.33+((c.id*37)%26)/100,1.6-k*.5,Z-.215)});
+    cubes.forEach(c=>{const u=c.userData;if(u.t<0&&!on)return;u.t+=dt;
+      if(u.t<0){c.visible=false;return}
+      if(u.t<dt*1.01){u.x=X-.34+Math.random()*.68;u.z=Z+.26+Math.random()*.09;u.land=.33+Math.random()*.09;u.ry=Math.random()*3;c.scale.setScalar(1)}
+      const tf=Math.sqrt((.8-u.land)/4.9),y=u.t<tf?.8-4.9*u.t*u.t:u.land;c.visible=true;c.position.set(u.x,y,u.z);c.rotation.set(u.t*6,u.ry+u.t*4,0);
+      if(u.t>=tf&&u.t-dt<tf&&c.position.distanceTo(camera.position)<3.5)beep(1500+Math.random()*700,.025,'triangle',.02);
+      if(u.t>tf+2.2){const m=1-(u.t-tf-2.2)/.5;c.scale.setScalar(Math.max(.01,m));if(m<=0){u.t=-Math.random()*1.4;c.visible=false}}})});
+  leak('micro',X+.24,1.56,Z-.1);leak('big',X+.3,1.3,Z-.08);return V(X,2.4,Z)}},
+{id:'reach-in',name:{en:'Reach-in cooler',es:'Exhibidora vertical'},par:60,
+ hint:{en:'One leak up at the evaporator, one down at the condensing unit.',es:'Una fuga arriba en el evaporador y otra abajo en la unidad condensadora.'},
+ tip:{en:'Check the evaporator at the top and the condensing unit at the base.',es:'Revisá el evaporador de arriba y la unidad condensadora de la base.'},
+ build(){const X=0,Z=-3.2;
+  B(.05,2.05,.75,M.cream,X-.385,1.025,Z);B(.05,2.05,.75,M.cream,X+.385,1.025,Z);B(.82,2.05,.04,M.cream,X,1.025,Z-.355);
+  B(.82,.28,.75,M.cream,X,1.91,Z);B(.74,.17,.01,M.light,X,1.91,Z+.376,false);B(.82,.32,.75,M.inner,X,.16,Z);B(.74,.24,.01,M.slots,X,.16,Z+.376,false);
+  B(.72,1.44,.01,M.light2,X,1.05,Z-.33,false);
+  [.5,.84,1.18,1.52].forEach(y=>{B(.72,.02,.6,M.steel,X,y,Z-.02,false);if(y===.84||y===1.18)cans(X-.31,X+.31,y+.01,Z-.26,Z+.18,9,4);else Pl(.7,.28,M.bottles,X,y+.15,Z-.06,0,0,false)});cans(X-.3,X+.3,.33,Z-.24,Z+.16,9,4);
+  B(.76,1.42,.01,M.glass,X,1.06,Z+.38,false);B(.04,1.46,.03,M.cream,X-.37,1.06,Z+.39,false);B(.04,1.46,.03,M.cream,X+.37,1.06,Z+.39,false);B(.76,.04,.03,M.cream,X,1.77,Z+.39,false);B(.76,.04,.03,M.cream,X,.34,Z+.39,false);
+  B(.025,.5,.03,M.steel,X+.33,1.1,Z+.42,false);path([[X-.3,1.68,Z-.3],[X-.3,1.68,Z+.1]],.009,M.copper);Cy(.02,.02,.06,M.brass,X-.3,1.68,Z+.1).rotation.x=Math.PI/2;
+  pipe(V(X+.41,.22,Z+.2),V(X+.52,.22,Z+.2),.012,M.copper);col(X-.45,X+.58,Z-.4,Z+.43);
+  port(X+.5,.22,Z+.2);pipe(V(X+.41,.22,Z-.02),V(X+.5,.22,Z-.02),.01,M.copper);pipe(V(X+.41,.3,Z-.22),V(X+.5,.3,Z-.22),.01,M.copper);man([X+.52,.22,Z-.02],[X+.52,.3,Z-.22],[X+.72,.95,Z+.35]);sw(X+.95,Z-.25);{const f=fan(X+.17,1.765,Z-.05,.11);f.rotation.x=Math.PI/2}leak('micro',X-.3,1.68,Z+.14);leak('big',X+.2,.2,Z+.4);return V(X,2.45,Z)}},
+{id:'rooftop',name:{en:'Rooftop unit',es:'Equipo rooftop'},par:70,
+ hint:{en:'Check the condenser coil and the compressor compartment.',es:'Revisá la serpentina del condensador y el compartimento del compresor.'},
+ tip:{en:'Inspect the condenser coil and the brazed joints around the compressor.',es:'Inspeccioná la serpentina del condensador y las soldaduras alrededor del compresor.'},
+ build(){const Z=-2.9;B(3.1,.12,1.2,M.inner,0,.06,Z);
+  B(1.1,.06,1.1,M.cream,-.95,1.14,Z);for(const dx of[-1.47,-.43])for(const dz of[-.52,.52])B(.06,1.02,.06,M.cream,dx,.63,Z+dz);
+  B(1.0,.95,.02,M.fins,-.95,.62,Z+.54);B(1.0,.95,.02,M.fins,-.95,.62,Z-.54);B(.02,.95,1.0,M.fins,-1.5,.62,Z);fan(-.95,1.175,Z,.42,'y');
+  B(.7,1.05,.04,M.inner,-.05,.645,Z-.53);B(.7,.06,1.1,M.cream,-.05,1.14,Z);B(.03,1.0,1.06,M.cream,-.4,.64,Z);B(.03,1.0,1.06,M.cream,.3,.64,Z);B(.66,.01,1.0,M.inner,-.05,.125,Z,false);
+  Cy(.15,.15,.45,M.black,-.15,.345,Z-.1);Sp(.15,M.black,-.15,.57,Z-.1,.4);Cy(.08,.08,.38,M.black,.12,.31,Z-.2);Sp(.08,M.black,.12,.5,Z-.2,.5);
+  B(.06,.06,.06,M.brass,-.15,.75,Z-.05);path([[-.15,.6,Z-.1],[-.15,.72,Z-.05]],.011,M.copper);path([[-.15,.78,Z-.05],[-.15,.92,Z-.05],[-.38,.92,Z-.05]],.011,M.copper);
+  path([[.12,.55,Z-.2],[.12,.7,Z-.2],[.28,.7,Z-.2]],.012,M.copper);path([[.15,.3,Z+.1],[.15,.3,Z+.38]],.012,M.copper);
+  B(1.2,1.05,1.1,M.cream,.9,.645,Z);for(let i=0;i<3;i++){B(.34,.85,.01,M.cream2,.5+i*.4,.64,Z+.553,false);B(.04,.1,.02,M.steel,.62+i*.4,.64,Z+.565,false)}Cy(.05,.05,.15,M.steel,1.2,1.25,Z-.2);
+  col(-1.6,1.55,Z-.6,Z+.6);
+  port(.15,.3,Z+.4);path([[-.3,.28,Z+.1],[-.3,.28,Z+.36]],.01,M.copper);path([[0,.62,Z+.1],[0,.62,Z+.34]],.01,M.copper);man([-.3,.28,Z+.38],[0,.62,Z+.36],[-.1,1.05,Z+.8]);sw(1.95,Z+.3);leak('micro',-.95,.55,Z+.57);leak('big',-.15,.82,Z-.04);return V(0,2.3,Z)}},
+{id:'transporte',name:{en:'Reefer trailer',es:'Equipo de transporte'},par:70,
+ hint:{en:'The unit is on the front of the trailer: check the coil and the lower compartment.',es:'El equipo está en el frente del semirremolque: revisá la serpentina y el compartimento de abajo.'},
+ tip:{en:'Road vibration works joints loose: check the coil and the compressor compartment.',es:'La vibración del camino afloja uniones: revisá la serpentina y el compartimento del compresor.'},
+ build(){B(2.4,.04,3.2,M.panel,0,3.53,-3.35);B(2.4,.04,3.2,M.inner,0,1.17,-3.35);B(.04,2.4,3.2,M.panel,-1.18,2.35,-3.35);B(2.4,2.4,.04,M.panel,0,2.35,-4.93);B(2.4,2.4,.04,M.panel,0,2.35,-1.77);
+  B(.04,2.4,1.05,M.panel,1.18,2.35,-4.425);B(.04,2.4,.75,M.panel,1.18,2.35,-2.125);B(.04,.55,1.4,M.panel,1.18,3.275,-3.2);B(.06,1.85,.05,M.orange,1.2,2.1,-3.9,false);B(.06,1.85,.05,M.orange,1.2,2.1,-2.5,false);
+  B(2.3,.01,2.3,M.inner,0,3.5,-3.35,false);B(1.6,.02,.08,M.light2,0,3.49,-3.3,false);
+  {const P=(x,z,n)=>{B(.8,.12,1.0,M.wood,x,1.25,z);for(let i=0;i<n;i++)for(const[dx,dz]of[[-.2,-.25],[.2,-.25],[-.2,.25],[.2,.25]])B(.38,.3,.48,M.card,x+dx,1.46+i*.31,z+dz,false)};P(.6,-3.55,3);P(.6,-2.5,2);P(-.35,-4.4,3)}
+  pipe(V(-.45,3.4,-3.9),V(-.45,3.4,-2.3),.012,M.steel);for(const z of[-3.7,-3.25,-2.8])halfBeef(-.45,3.4,z,Math.random()*.5-.25);B(2.0,.2,3.0,M.black,0,1.05,-3.35);for(const x of[-.8,.8]){Cy(.05,.05,1.0,M.steel,x,.5,-2.3);B(.2,.04,.2,M.black,x,.02,-2.3)}
+  B(2.42,.12,.02,M.orange,0,1.3,-1.74,false);
+  B(1.8,.85,.5,M.cream,0,2.575,-1.5);fan(-.42,2.6,-1.248,.3);fan(.42,2.6,-1.248,.3);B(.2,.7,.006,M.fins,.8,2.58,-1.247,false);
+  B(1.8,.8,.04,M.inner,0,1.75,-1.73);B(.04,.8,.5,M.cream,-.88,1.75,-1.5);B(.04,.8,.5,M.cream,.88,1.75,-1.5);B(1.8,.04,.5,M.cream,0,1.37,-1.5);B(1.8,.04,.5,M.cream,0,2.13,-1.5);
+  Cy(.13,.13,.36,M.black,-.3,1.57,-1.55);Sp(.13,M.black,-.3,1.75,-1.55,.4);Cy(.07,.07,.4,M.black,.25,1.6,-1.6);
+  path([[-.3,1.8,-1.55],[-.3,1.95,-1.5],[.25,1.95,-1.5],[.25,1.8,-1.6]],.011,M.copper);brazed(-.3,1.84,-1.53);
+  path([[.6,1.45,-1.6],[.6,1.45,-1.42],[.7,1.45,-1.42]],.012,M.copper);
+  col(-1.25,1.25,-5,-1.2);
+  port(.72,1.45,-1.42);pipe(V(.4,1.75,-1.6),V(.4,1.75,-1.42),.01,M.copper);pipe(V(.6,1.85,-1.6),V(.6,1.85,-1.42),.01,M.copper);man([.4,1.75,-1.4],[.6,1.85,-1.4],[.55,1.95,-1.05]);sw(1.65,-.95);leak('micro',.8,2.3,-1.24);leak('big',-.3,1.87,-1.5);return V(0,3.9,-1.4)}},
+{id:'walk-in',name:{en:'Walk-in cooler',es:'Cámara frigorífica'},par:80,
+ hint:{en:'Go inside for the evaporator, then check the line outside the left wall.',es:'Entrá para ver el evaporador y después revisá la línea por fuera de la pared izquierda.'},
+ tip:{en:'Check the evaporator and the flare unions on the liquid line.',es:'Revisá el evaporador y las uniones flare de la línea de líquido.'},
+ build(){B(2.6,2.4,.08,M.panel,.9,1.2,-4.86);B(.08,2.4,2.5,M.panel,-.4,1.2,-3.65);B(.08,2.4,2.5,M.panel,2.2,1.2,-3.65);B(2.68,.08,2.5,M.panel,.9,2.44,-3.65);
+  B(2.68,.06,.06,M.orange,.9,2.48,-2.4,false);B(.06,2.4,.06,M.orange,-.4,1.2,-2.4,false);B(.06,2.4,.06,M.orange,2.2,1.2,-2.4,false);B(2.5,.02,2.4,M.inner,.9,.01,-3.65,false);
+  B(1.1,.32,.38,M.cream,.9,2.2,-4.6);fan(.6,2.2,-4.408,.12);fan(1.2,2.2,-4.408,.12);
+  for(const x of[1.78,2.12])for(const z of[-4.6,-3.2])B(.03,1.6,.03,M.steel,x,.8,z);
+  [.4,.9,1.4].forEach(y=>{B(.38,.02,1.42,M.steel,1.95,y,-3.9,false);if(y===.9){for(let k=0;k<6;k++)meatTray(1.88+(k%2)*.14,y+.01,-4.5+Math.floor(k/2)*.5)}else for(let k=0;k<3;k++)B(.32,.3,.32,M.card,1.95,y+.16,-4.4+k*.48,false)});
+  pipe(V(1.42,2.25,-4.4),V(1.42,2.25,-3.2),.012,M.steel);for(const z of[-4.2,-3.8,-3.4])halfBeef(1.42,2.25,z,Math.random()*.5-.25);
+  B(.5,.4,.45,M.card,.9,.2,-3.2);B(.45,.35,.4,M.card,.92,.58,-3.2);
+  B(.75,.65,.55,M.cream,-1.2,.38,-3.4);fan(-1.2,.4,-3.122,.24);B(.73,.04,.53,M.cream2,-1.2,.72,-3.4,false);
+  path([[-.83,.3,-3.3],[-.62,.3,-3.3],[-.62,2.3,-3.3],[-.62,2.3,-4.6],[.35,2.3,-4.6]],.012,M.copper);
+  path([[-.83,.45,-3.45],[-.66,.45,-3.45],[-.66,2.38,-3.45],[-.66,2.38,-4.68],[.35,2.38,-4.68]],.024,M.foam);
+  Cy(.024,.024,.06,M.brass,-.62,1.2,-3.3);pipe(V(-.83,.2,-3.1),V(-.83,.2,-3.0),.02,M.brass);
+  col(-.45,-.35,-4.9,-2.4);col(2.15,2.25,-4.9,-2.4);col(-1.6,-.8,-3.7,-3.1);col(1.75,2.15,-4.65,-3.15);col(.62,1.18,-3.45,-2.95);
+  port(-.83,.2,-3.02);pipe(V(-1.0,.2,-3.12),V(-1.0,.2,-3.02),.01,M.brass);pipe(V(-1.15,.28,-3.12),V(-1.15,.28,-3.02),.01,M.brass);man([-1.0,.2,-3.0],[-1.15,.28,-3.0],[-1.05,.95,-2.95]);sw(-1.95,-2.9);leak('micro',.32,2.3,-4.55);leak('big',-.62,1.2,-3.26);return V(.9,3.1,-3.2)}},
+{id:'window-ac',name:{en:'Window AC',es:'Aire de ventana'},par:70,
+ hint:{en:'One leak behind the front grille, one on the outdoor side: walk around the wall.',es:'Una fuga detrás de la rejilla y otra del lado de afuera: rodeá la pared.'},
+ tip:{en:'Check both coils, inside and outside.',es:'Revisá las dos serpentinas, la de adentro y la de afuera.'},
+ build(){B(1.18,2.7,.2,M.house,-1.01,1.35,-3);B(1.18,2.7,.2,M.house,1.01,1.35,-3);B(.84,.9,.2,M.house,0,.45,-3);B(.84,.65,.2,M.house,0,2.375,-3);
+  B(.04,1.15,.24,M.cream,-.42,1.475,-3,false);B(.04,1.15,.24,M.cream,.42,1.475,-3,false);B(.84,.04,.24,M.cream,0,2.05,-3,false);B(.8,.67,.02,M.glass,0,1.71,-3,false);B(.8,.03,.05,M.cream,0,1.72,-3,false);
+  B(.78,.06,.02,M.cream,0,1.34,-2.7);B(.78,.06,.02,M.cream,0,.94,-2.7);B(.08,.46,.02,M.cream,-.35,1.14,-2.7);B(.24,.46,.02,M.cream,.27,1.14,-2.7);for(let y=.99;y<1.31;y+=.045)B(.48,.018,.02,M.cream2,-.07,y,-2.69,false);for(const y of[1.22,1.06]){const k=Cy(.03,.03,.02,M.black,.28,y,-2.685,false);k.rotation.x=Math.PI/2}
+  B(.78,.46,.02,M.finsAl,0,1.14,-3.4);B(.78,.02,.7,M.cream,0,1.36,-3.05);B(.78,.02,.7,M.cream,0,.92,-3.05);B(.02,.46,.7,M.cream,.39,1.14,-3.05);
+  B(.6,.36,.03,M.fins,0,1.14,-2.76);B(.6,.36,.03,M.finsAl,0,1.14,-3.34);Cy(.08,.08,.2,M.black,-.2,1.03,-3.1);
+  path([[-.2,1.13,-3.1],[-.3,1.13,-3.1],[-.3,1.05,-3.3]],.008,M.copper);path([[-.25,1.05,-2.95],[-.3,1.2,-2.8],[-.2,1.2,-2.78]],.006,M.copper);brazed(-.3,1.03,-3.28);
+  pipe(V(-.38,.98,-2.8),V(-.5,.98,-2.8),.008,M.copper);
+  col(-1.6,1.6,-3.1,-2.9);col(-.4,.4,-3.42,-2.68);
+  port(-.5,.98,-2.8);pipe(V(-.38,1.1,-2.76),V(-.5,1.1,-2.76),.008,M.copper);pipe(V(-.38,1.22,-2.82),V(-.5,1.22,-2.82),.008,M.copper);man([-.52,1.1,-2.76],[-.52,1.22,-2.82],[-.8,1.5,-2.5]);sw(.95,-2.7);{const f=fan(.15,1.14,-3.425,.17);f.rotation.y=Math.PI}leak('micro',-.05,1.2,-2.73);leak('big',-.3,1.06,-3.3);return V(0,2.5,-2.4)}},
+{id:'rack',name:{en:'Supermarket rack',es:'Rack de supermercado'},par:80,
+ hint:{en:'One leak on a compressor suction line, one up by the receiver outlet.',es:'Una fuga en la succión de un compresor y otra arriba, a la salida del recibidor.'},
+ tip:{en:'Check the compressor suction lines and the liquid line from the receiver.',es:'Revisá las succiones de los compresores y la línea de líquido del recibidor.'},
+ build(){const Z=-3.0;B(2.6,.1,.9,M.inner,0,.05,Z);
+  for(const dx of[-1.25,1.25])for(const dz of[-.4,.4])B(.06,1.7,.06,M.steel,dx,.9,Z+dz);B(2.56,.06,.06,M.steel,0,1.72,Z-.4);B(2.56,.06,.06,M.steel,0,1.72,Z+.4);B(.06,.06,.86,M.steel,-1.25,1.72,Z);B(.06,.06,.86,M.steel,1.25,1.72,Z);
+  const rc=Cy(.12,.12,2.2,M.steel,0,.26,Z-.31);rc.rotation.z=Math.PI/2;for(const x of[-1.05,1.05])Sp(.12,M.steel,x*1.05,.26,Z-.31,1).scale.set(.35,1,1);
+  for(const x of[-.75,0,.75]){B(.42,.04,.42,M.black,x,.12,Z-.02);Cy(.17,.17,.46,M.black,x,.37,Z-.03);Sp(.17,M.black,x,.6,Z-.03,.45);B(.12,.12,.07,M.box,x,.42,Z+.16);Cy(.05,.05,.1,M.steel,x,.7,Z-.03);
+    path([[x,.74,Z-.03],[x,1.2,Z-.03],[x,1.2,Z+.1]],.016,M.copper);brazed(x,.9,Z-.03,'y',.019);path([[x+.12,.52,Z-.03],[x+.12,1.38,Z-.03],[x+.12,1.38,Z-.2]],.012,M.copper)}
+  pipe(V(-1.15,1.2,Z+.1),V(1.15,1.2,Z+.1),.03,M.copper);pipe(V(-1.15,1.38,Z-.2),V(1.15,1.38,Z-.2),.022,M.copper);
+  Cy(.1,.1,.5,M.steel,1.02,.95,Z-.22);Sp(.1,M.steel,1.02,1.2,Z-.22,.5);Sp(.1,M.steel,1.02,.7,Z-.22,.5);path([[1.15,1.38,Z-.2],[1.15,1.38,Z-.22],[1.02,1.3,Z-.22]],.014,M.copper);
+  B(.06,.06,.06,M.brass,.85,.42,Z-.31);path([[.85,.45,Z-.31],[.85,.9,Z-.31],[.85,.9,Z+.25],[1.2,.9,Z+.25]],.012,M.copper);Cy(.022,.022,.05,M.glass,1.02,.9,Z+.25).rotation.z=Math.PI/2;
+  B(.5,1.1,.22,M.box,-1.62,.75,Z);B(.44,1.0,.01,M.box,-1.62,.75,Z+.115,false);for(const[y,c]of[[1.15,0x5cff6a],[1.08,0x5cff6a],[1.01,0xD4541A]]){const l=new THREE.Mesh(new THREE.CircleGeometry(.012,14),basic(c));l.position.set(-1.5,y,Z+.121);BUILD.group.add(l)}
+  for(const x of[-.4,.4])B(.07,.1,.05,M.box,x,1.55,Z+.38);
+  col(-1.32,1.32,Z-.45,Z+.45);col(-1.9,-1.35,Z-.13,Z+.13);
+  {const DX=2.7;B(.95,1.95,.04,M.cream,DX,1.0,Z-.36);B(.04,1.95,.74,M.cream,DX-.455,1.0,Z);B(.04,1.95,.74,M.cream,DX+.455,1.0,Z);B(.95,.22,.76,M.cream,DX,1.9,Z+.02);B(.86,.04,.01,M.light,DX,1.8,Z+.39,false);
+   B(.95,.4,.76,M.inner,DX,.2,Z+.02);B(.86,.08,.01,M.orange,DX,.36,Z+.4,false);B(.87,1.4,.01,M.light2,DX,1.1,Z-.33,false);
+   for(const y of[.62,.98,1.34])B(.86,.02,.5,M.steel,DX,y,Z-.08,false);
+   for(let k=0;k<4;k++)for(let j=0;j<2;j++)meatTray(DX-.32+k*.21,.41,Z-.05+j*.2);
+   cans(DX-.37,DX+.37,.63,Z-.28,Z+.1,10,3);cartons(DX-.37,DX+.37,.99,Z-.28,Z+.1,9,3);cartons(DX-.37,DX+.37,1.35,Z-.28,Z+.1,9,3);col(DX-.48,DX+.48,Z-.4,Z+.4)}
+  pipe(V(-1.0,1.2,Z+.13),V(-1.0,1.2,Z+.26),.01,M.brass);pipe(V(-.85,1.38,Z-.18),V(-.85,1.38,Z+.26),.01,M.brass);
+  path([[-.92,1.17,Z+.1],[-.92,.97,Z+.1],[-.92,.97,Z+.26]],.008,M.copper);port(-.92,1.0,Z+.28);man([-1.0,1.2,Z+.28],[-.85,1.38,Z+.28],[-.6,1.62,Z+.75]);sw(1.75,Z+.45);leak('micro',0,.97,Z-.0);leak('big',.85,.88,Z-.27);return V(0,2.3,Z)}},
+{id:'chiller',name:{en:'Air-cooled chiller',es:'Chiller condensado por aire'},par:80,
+ hint:{en:'One leak on the condenser coil header, one at the evaporator inlet.',es:'Una fuga en el colector de la serpentina y otra en la entrada del evaporador.'},
+ tip:{en:'Check the coil header in front and the expansion valve at the evaporator.',es:'Revisá el colector de la serpentina de adelante y la válvula de expansión del evaporador.'},
+ build(){const Z=-3.1;B(3.0,.12,1.2,M.inner,0,.06,Z);
+  for(const dz of[-.56,.56])B(2.0,1.1,.03,M.fins,-.5,.72,Z+dz);B(.03,1.1,1.1,M.fins,-1.5,.72,Z);B(2.0,.06,1.2,M.cream,-.5,1.3,Z);
+  for(const dx of[-1.5,.5])for(const dz of[-.58,.58])B(.06,1.18,.06,M.cream,dx,.71,Z+dz);fan(-1.0,1.335,Z,.42,'y');fan(0,1.335,Z,.42,'y');
+  B(1.0,1.18,.04,M.cream,1.0,.71,Z-.58);B(.03,1.18,1.16,M.cream,1.5,.71,Z);B(1.04,.05,1.2,M.cream,1.0,1.3,Z);B(.96,.01,1.1,M.inner,1.0,.125,Z,false);
+  for(const x of[.78,1.18]){Cy(.14,.14,.46,M.black,x,.36,Z-.25);Sp(.14,M.black,x,.59,Z-.25,.45)}path([[.78,.66,Z-.25],[.78,1.18,Z-.25],[1.18,1.18,Z-.25],[1.18,.66,Z-.25]],.014,M.copper);
+  const ev=Cy(.17,.17,.86,M.foam,1.0,.38,Z+.24);ev.rotation.z=Math.PI/2;for(const x of[.57,1.43]){const f=Cy(.19,.19,.04,M.steel,x,.38,Z+.24);f.rotation.z=Math.PI/2}
+  path([[1.45,.38,Z+.24],[1.62,.38,Z+.24]],.05,M.steel);path([[1.45,.5,Z+.12],[1.62,.5,Z+.12]],.05,M.steel);for(const[y,z]of[[.38,.24],[.5,.12]]){const f=Cy(.075,.075,.02,M.steel,1.62,y,Z+z);f.rotation.z=Math.PI/2}
+  path([[.98,1.18,Z-.25],[.98,1.18,Z-.45],[.45,1.18,Z-.45]],.016,M.copper);
+  path([[.46,.22,Z+.62],[.46,1.22,Z+.62]],.018,M.copper);for(let y=.32;y<1.2;y+=.12)pipe(V(.46,y,Z+.62),V(.4,y,Z+.58),.007,M.copper);
+  path([[.46,.3,Z+.62],[.62,.3,Z+.62],[.62,.62,Z+.62],[.62,.62,Z+.5]],.012,M.copper);B(.05,.06,.05,M.brass,.62,.62,Z+.47);path([[.62,.59,Z+.45],[.62,.5,Z+.38]],.01,M.copper);brazed(.62,.5,Z+.38,'y',.013);
+  path([[1.3,.55,Z+.24],[1.3,.74,Z+.24],[1.3,.74,Z-.25],[1.18,.74,Z-.25]],.022,M.foam);
+  B(.16,.7,.5,M.box,1.6,.85,Z-.25);B(.01,.12,.2,M.dark,1.685,1.02,Z-.25,false);
+  col(-1.55,1.72,Z-.62,Z+.66);
+  pipe(V(1.3,.66,Z+.26),V(1.3,.66,Z+.44),.01,M.brass);pipe(V(.86,1.0,Z-.25),V(.86,1.0,Z+.44),.01,M.brass);
+  path([[1.06,.55,Z+.3],[1.06,.79,Z+.3],[1.06,.79,Z+.44]],.008,M.copper);port(1.06,.82,Z+.46);man([1.3,.66,Z+.46],[.86,1.0,Z+.46],[1.15,1.5,Z+.95]);sw(2.05,Z+.55);leak('micro',.47,.95,Z+.66);leak('big',.62,.52,Z+.41);return V(.3,2.3,Z)}},
+{id:'vrf',name:{en:'VRF system',es:'Sistema VRF'},par:115,
+ hint:{en:'Five leaks: a refnet branch, the liquid line by the floor and the connections of the three indoor units.',es:'Cinco fugas: una derivación refnet, la línea de líquido abajo y las conexiones de las tres evaporadoras.'},
+ tip:{en:'Follow the lines from the service valves through the refnet branches to each indoor unit: the flare nuts are the usual suspects.',es:'Seguí las cañerías desde las válvulas de servicio, por las derivaciones refnet, hasta cada evaporadora: las tuercas flare son sospechosas de siempre.'},
+ build(){const X=-.7,Z=-3.2;B(1.24,.1,.8,M.inner,X,.05,Z);
+  B(1.2,.6,.03,M.cream,X,.4,Z+.37);B(1.2,.95,.03,M.cream,X,1.18,Z+.37);for(let y=1.0;y<1.6;y+=.05)B(1.0,.012,.012,M.cream2,X,y,Z+.39,false);
+  B(.03,1.55,.74,M.fins,X-.6,.87,Z);B(.03,1.55,.74,M.fins,X+.6,.87,Z);B(1.2,1.55,.03,M.fins,X,.87,Z-.37);
+  B(1.26,.05,.82,M.cream,X,1.67,Z);fan(X-.29,1.7,Z,.26,'y');fan(X+.29,1.7,Z,.26,'y');
+  B(.04,.34,.34,M.cream,X+.62,.36,Z+.16);pipe(V(X+.64,.3,Z+.1),V(X+.82,.3,Z+.1),.013,M.brass);pipe(V(X+.64,.42,Z+.22),V(X+.82,.42,Z+.22),.009,M.brass);
+  B(3.1,2.7,.06,M.house,X+2.2,1.35,Z-.12);B(3.1,.06,.06,M.orange,X+2.2,2.72,Z-.1,false);
+  path([[X+.82,.3,Z+.1],[X+1.3,.3,Z+.1],[X+1.3,1.12,Z+.1]],.03,M.foam);path([[X+.82,.42,Z+.22],[X+1.42,.42,Z+.22],[X+1.42,1.12,Z+.22]],.012,M.copper);
+  Cy(.036,.03,.14,M.copper,X+1.3,1.18,Z+.1);path([[X+1.3,1.25,Z+.1],[X+1.12,1.45,Z+.1],[X+1.12,2.83,Z+.1]],.022,M.copper);path([[X+1.3,1.25,Z+.1],[X+1.55,1.45,Z+.1],[X+1.55,2.2,Z+.1],[X+2.2,2.2,Z+.1]],.022,M.copper);
+  Cy(.02,.017,.1,M.copper,X+1.42,1.17,Z+.22);path([[X+1.42,1.22,Z+.22],[X+1.25,1.42,Z+.22],[X+1.25,2.83,Z+.22]],.01,M.copper);path([[X+1.42,1.22,Z+.22],[X+1.7,1.42,Z+.22],[X+1.7,2.12,Z+.22],[X+2.2,2.12,Z+.22]],.01,M.copper);
+  Cy(.03,.026,.1,M.copper,X+1.55,1.66,Z+.1);path([[X+1.55,1.7,Z+.1],[X+1.75,1.86,Z+.1],[X+2.65,1.86,Z+.1],[X+2.65,.72,Z+.1]],.02,M.copper);
+  Cy(.018,.015,.08,M.copper,X+1.7,1.58,Z+.22);path([[X+1.7,1.62,Z+.22],[X+1.86,1.78,Z+.22],[X+2.76,1.78,Z+.22],[X+2.76,.72,Z+.22]],.01,M.copper);
+  const nut=(x,y,z,ax)=>{const n=Cy(.02,.02,.025,M.brass,x,y,z);n.geometry=new THREE.CylinderGeometry(.02,.02,.025,6);if(ax==='x')n.rotation.z=Math.PI/2};
+  {const cx=X+1.2;B(1.0,.22,.62,M.cream,cx,2.95,Z+.2);B(.9,.012,.5,M.grille,cx,2.835,Z+.2,false);B(.6,.02,.08,M.light,cx,2.84,Z+.47,false);for(const dx of[-.42,.42])for(const dz of[-.05,.45])Cy(.006,.006,1.15,M.steel,cx+dx,3.63,Z+dz);
+   nut(X+1.12,2.82,Z+.1);nut(X+1.25,2.82,Z+.22)}
+  {const cx=X+2.68;B(.95,.3,.22,M.cream,cx,2.17,Z+.03);B(.86,.04,.012,M.grille,cx,2.04,Z+.146,false);B(.86,.05,.01,M.cream2,cx,2.1,Z+.146,false);B(.06,.02,.005,M.light,cx+.32,2.24,Z+.143,false);
+   nut(X+2.19,2.2,Z+.1,'x');nut(X+2.19,2.12,Z+.22,'x');pipe(V(X+2.2,2.2,Z+.1),V(X+2.22,2.2,Z+.1),.012,M.copper)}
+  {const cx=X+2.95;B(.8,.62,.32,M.cream,cx,.41,Z+.09);B(.68,.12,.01,M.grille,cx,.62,Z+.255,false);for(let y=.2;y<.5;y+=.05)B(.66,.012,.01,M.cream2,cx,y,Z+.256,false);B(.05,.02,.005,M.light,cx+.28,.68,Z+.254,false);
+   nut(X+2.65,.73,Z+.1);nut(X+2.76,.73,Z+.22)}
+  for(const x of[X+1.12]){const f=Cy(.034,.034,.5,M.foam,x,2.3,Z+.1)}{const f=Cy(.034,.034,.5,M.foam,X+2.65,1.2,Z+.1)}
+  col(X-.65,X+.66,Z-.42,Z+.42);col(X+.65,X+3.75,Z-.16,Z-.08);col(X+.66,X+1.8,Z+.0,Z+.3);col(X+2.5,X+3.38,Z-.1,Z+.28);
+  pipe(V(X+.74,.3,Z+.12),V(X+.74,.3,Z+.36),.008,M.brass);pipe(V(X+.88,.42,Z+.24),V(X+.88,.42,Z+.36),.008,M.brass);
+  path([[X+.81,.42,Z+.24],[X+.81,.57,Z+.24],[X+.81,.57,Z+.36]],.008,M.copper);port(X+.81,.6,Z+.38);man([X+.74,.3,Z+.38],[X+.88,.42,Z+.38],[X+1.05,1.0,Z+.85]);sw(X-1.1,Z+.45);leak('micro',X+1.33,1.24,Z+.13);leak('big',X+1.42,.45,Z+.25);leak('micro',X+1.25,2.79,Z+.25);leak('micro',X+2.17,2.12,Z+.25);leak('big',X+2.76,.78,Z+.25);return V(X+1.2,2.5,Z)}}];
+
+{const BTU={'rack':180000,'chiller':360000,'vrf':96000,'window-ac':12000,'central-ac':36000,'heat-pump':48000,'ice-machine':6000,'reach-in':6000,'rooftop':90000,'transporte':54000,'walk-in':24000};EQ.forEach(e=>e.btu=BTU[e.id]||12000)}
+const doseFor=e=>{const b=e.btu;return b<=36000?{k:'10',ml:10,syr:1}:b<=48000?{k:'15',ml:15,syr:2}:b<=60000?{k:'20',ml:20,syr:2}:b<=96000?{k:'30',ml:30,syr:3}:{k:'oil',ml:60,syr:6,oil:true}},needSyr=e=>doseFor(e).syr;
+const fmtN=(n,l)=>{const [a,b]=String(n).split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,l==='es'?'.':',')+(b?(l==='es'?',':'.')+b:'')};
+
+/* ---------- textos en inglés y español ---------- */
+const TXT={
+ en:{units:'Units',lamp:'light',inject:'Inject',title:'Leak <em>Hunt</em>',intro:'Eight units are losing refrigerant. Inject K11 TapaFugas 2-in-1 at the low-side valve, then hit it with UV to find every leak.',
+  s1:'Walk to the unit and find the low-side valve with the <b>orange ring</b>.',s2:'Pick <b>K11 2-in-1</b>, aim at the port and hold <b>Inject</b>. It travels through the entire circuit.',s3:'Turn on the <b>UV light</b>: leaks light up. Aim at each one to tag it.',
+  cdesk:'On a computer: WASD or arrows to walk, drag the mouse to look, 1 UV light, 2 K11, Space to inject.',cmob:'On a phone: left joystick to walk, swipe the screen to look, buttons at the bottom right. It plays best in landscape.',
+  pick:'Pick a unit',note:"Training game with simple shapes. Follow K11's instructions for use.",menuT:'Pick a unit',menuS:'The same units as the video series. Your best score stays on this device.',back:'Back to the game',slogan:'Seal it. <em>Then see it.</em>',other:'Pick another unit',
+  st0:'1 Inject',st1:'2 Circuit',st2:'3 UV light',best:'best',time:'Time',bonus:'Time bonus',pts:'Points',tip:'Tip: ',done:'{eq}: done',next:'Next: {eq}',again:'Play again',
+  order:'{eq}. {hint}',go:'Walk to the {eq}: follow the orange arrow',pickK:'See the gas escaping? Pick K11 2-in-1 and aim at the low-side valve (orange ring)',aimPort:'Aim at the low-side valve and hold Inject',injecting:'Injecting K11… hold',
+  injected:'Injected! K11 travels through the entire circuit',sealedIn:'It finds the micro-leak and seals it from the inside. Now, UV light!',circ:'K11 is going through the circuit…',uvOn:'Turn on the UV light and scan the unit: leaks light up',
+  scan:'Scan the unit with the light: {n} glowing spot(s) left',glow:'There it is! Keep it in the crosshair',noTracer:'No tracer yet: the UV tracer comes in the 2-in-1. Inject first',
+  micro:'Micro-leak sealed: it glows, but no longer leaks',big:'Big leak? Repair it here',repair:'REPAIR HERE',waste:'Aim at the low-side valve to inject',already:'Already injected. Use the UV light',lampNo:'The light does not inject: scan the unit and leaks light up on their own',
+  none:'Pick a tool: K11 to inject, UV to find leaks',allDone:'Seal it. Then see it.',noteEnd:'Best score on this unit: {b} points. K11 TapaFugas 2-in-1 · wylcosolutions.com',resume:'Continue: {eq}',all:'All units'},
+ es:{units:'Equipos',lamp:'linterna',inject:'Inyectar',title:'Cazá la <em>fuga</em>',intro:'Ocho equipos están perdiendo refrigerante. Inyectá K11 TapaFugas 2 en 1 por la válvula de baja y después usá la luz UV para encontrar cada fuga.',
+  s1:'Caminá hasta el equipo y buscá la válvula de baja con el <b>aro naranja</b>.',s2:'Elegí <b>K11 2 en 1</b>, apuntá a la válvula y mantené <b>Inyectar</b>. Recorre todo el circuito.',s3:'Prendé la <b>luz UV</b>: las fugas brillan. Apuntá a cada una para marcarla.',
+  cdesk:'En la compu: WASD o flechas para caminar, arrastrá con el mouse para mirar, 1 luz UV, 2 K11, Espacio para inyectar.',cmob:'En el celular: joystick de la izquierda para caminar, deslizá el dedo para mirar y los botones de abajo a la derecha. Se juega mejor con el celular acostado.',
+  pick:'Elegir equipo',note:'Juego de capacitación con formas simples. Seguí las instrucciones de uso de K11.',menuT:'Elegí un equipo',menuS:'Los mismos equipos de la serie de videos. Tu mejor puntaje queda guardado en este dispositivo.',back:'Volver al juego',slogan:'Sella. <em>Y revela.</em>',other:'Elegir otro equipo',
+  st0:'1 Inyectar',st1:'2 Circuito',st2:'3 Luz UV',best:'récord',time:'Tiempo',bonus:'Bonus por tiempo',pts:'Puntos',tip:'Consejo: ',done:'{eq}: listo',next:'Siguiente: {eq}',again:'Jugar de nuevo',
+  order:'{eq}. {hint}',go:'Andá hasta {eq}: seguí la flecha naranja',pickK:'¿Ves el gas que se escapa? Elegí K11 2 en 1 y apuntá a la válvula de baja (aro naranja)',aimPort:'Apuntá a la válvula de baja y mantené Inyectar',injecting:'Inyectando K11… mantené',
+  injected:'¡Inyectado! K11 recorre todo el circuito',sealedIn:'Encuentra la microfuga y la sella desde adentro. ¡Ahora, luz UV!',circ:'K11 recorre el circuito…',uvOn:'Prendé la luz UV y recorré el equipo: las fugas brillan',
+  scan:'Recorré el equipo con la luz: falta(n) {n} punto(s)',glow:'¡Ahí brilla! Mantené la mira',noTracer:'Todavía no hay trazador: el trazador UV viene en el 2 en 1. Primero inyectá',
+  micro:'Microfuga sellada: brilla, pero ya no pierde',big:'¿Fuga grande? Repárala aquí',repair:'REPÁRALA AQUÍ',waste:'Apuntá a la válvula de baja para inyectar',already:'Ya inyectaste. Usá la luz UV',lampNo:'La linterna no inyecta: recorré el equipo y las fugas brillan solas',
+  none:'Elegí una herramienta: K11 para inyectar, UV para encontrar fugas',allDone:'Sella. Y revela.',noteEnd:'Tu mejor puntaje en este equipo: {b} puntos. K11 TapaFugas 2 en 1 · wylcosolutions.com',resume:'Seguir: {eq}',all:'Todos los equipos'}};
+Object.assign(TXT.en,{noK11Here:'This unit does not show how to apply K11 yet: find and tag the leaks',noK11Intro:'On racks, chillers and VRF: take off the cover, connect the manifold and tag the leaks by the escaping gas.',
+  manOkMark:'Manifold connected. Now look for escaping gas and tag each leak',markScan:'Look for escaping gas and tag each leak: {n} left',holdMark:'Hold Tag on the leak',actMark:'Tag',stMark:'3 Tag leaks',allDoneNK:'Leaks tagged for repair',markedNK:'Leak tagged: it needs a repair',
+  intro:'Eleven units are losing refrigerant. Take off the valve cover, connect the digital manifold, inject K11 TapaFugas 2-in-1 at the low-side valve, then hit it with UV to find every leak.',pickDrv:'Grab the screwdriver (DRV) and remove the valve cover screws',aimScrew:'Aim at a cover screw: {n} left',holdScrew:'Hold Unscrew to back the screw out',screwOut:'Screw out. {n} left',coverOff:'Cover off! Now connect the manifold',
+  coverFirst:'Remove the valve cover first: grab the screwdriver',drvDone:'The cover is already off',actUnscrew:'Unscrew',drvS:'screwdriver',drvL:'DRV',zScrew:'Valve cover screw',digital:'DIGITAL MANIFOLD',stC:'1 Cover',st0:'2 Manifold',st1:'3 Inject',st2:'4 Circuit',st3:'5 UV light',
+  s0:'Take out the <b>4 screws</b> of the valve cover with the screwdriver, then connect the <b>digital manifold</b> to the blue and red ports.',cdesk:'On a computer: WASD or arrows to walk, drag the mouse to look, 1 UV light, 2 K11, 3 manifold, 4 screwdriver, Space to use.',doseT:'K11 2-in-1 dose',doseP:'Unit nameplate: {btu} Btu/h ({tr}-ton unit). How many 10 ml syringes do you apply?',doseN:'One 10 ml syringe covers systems up to 36,000 Btu/h or 3 tons. Larger systems take more than one.',
+  doseOk:'Right: {n} × 10 ml syringe(s) for {btu} Btu/h',doseBad:'Check the nameplate: one syringe covers up to 36,000 Btu/h (3 tons)',pickDose:'Pick how many syringes to apply',
+  injecting:'Injecting K11… syringe {i} of {n}, hold',swapSyr:'Syringe {i} of {n} done. Fit the next one and keep going',aimPortN:'Aim at the low-side valve and hold Inject: syringe {i} of {n}',zPlate:'Nameplate · {btu} Btu/h · {tr}-ton unit',
+  s2:'Pick <b>K11 2-in-1</b>, check the unit nameplate and choose how many 10 ml syringes it takes. Then aim at the low-side valve and hold <b>Inject</b>.',s6:'One 10 ml syringe covers systems up to 36,000 Btu/h (3 tons). Larger systems take more than one. It goes in at the low-side valve with the CO K11 syringe connector.',eff:'EFFICIENCY',effOff:'OFF',effLow:'LOW',effMid:'FAIR',effGood:'GOOD',s5:'The <b>efficiency</b> needle shows how the unit is doing: it drops while it leaks and rises once the leak is solved.',s0:'Grab the <b>manifold</b> and connect it to the blue and red ports to read the gauges.',s4:'Each unit has an <b>ON/OFF switch</b>, and anything you aim at shows up close in the zoom window.',
+  st0:'1 Manifold',st1:'2 Inject',st2:'3 Circuit',st3:'4 UV light',cdesk:'On a computer: WASD or arrows to walk, drag the mouse to look, 1 UV light, 2 K11, 3 manifold, Space to use.',
+  pickMan:'Grab the manifold (MAN) and aim at the blue or red port',aimM:'Aim at the blue or red port and press Connect',manOk:'Manifold connected: check the gauges',manFirst:'Connect the manifold first',manDone:'The manifold is already connected',
+  pickK:'Now pick K11 2-in-1 and aim at the low-side valve (orange ring)',zoom:'ZOOM',low:'LOW',high:'HIGH',actConnect:'Connect',actInject:'Inject',actScan:'Scan',actUse:'Use',actOn:'Turn on',actOff:'Turn off',
+  zGas:'Gas escaping',zQuiet:'No gas escaping here now',zGlow:'UV tracer glowing',zSealed:'Micro-leak · sealed from the inside',zBig:'Big leak · repair it here',zPort:'Low-side valve · CO K11 connector',zLo:'Low side · blue hose',zHi:'High side · red hose',zSw:'Disconnect switch · {s}',on:'ON',off:'OFF',swOn:'Unit on',swOff:'Unit off'});
+Object.assign(TXT.es,{noK11Here:'En este equipo todavía no se muestra cómo aplicar K11: buscá y marcá las fugas',noK11Intro:'En racks, chillers y VRF: sacá la tapa, conectá el manifold y marcá las fugas por el gas que se escapa.',
+  manOkMark:'Manifold conectado. Ahora buscá el gas que se escapa y marcá cada fuga',markScan:'Buscá el gas que se escapa y marcá cada fuga: quedan {n}',holdMark:'Mantené Marcar sobre la fuga',actMark:'Marcar',stMark:'3 Marcar fugas',allDoneNK:'Fugas marcadas para reparar',markedNK:'Fuga marcada: hay que repararla',
+  intro:'Once equipos están perdiendo refrigerante. Sacá la tapa de válvulas, conectá el manifold digital, inyectá K11 TapaFugas 2 en 1 por la válvula de baja y después usá la luz UV para encontrar cada fuga.',pickDrv:'Agarrá el destornillador (DEST) y sacá los tornillos de la tapa de válvulas',aimScrew:'Apuntá a un tornillo de la tapa: quedan {n}',holdScrew:'Mantené Sacar para aflojar el tornillo',screwOut:'Tornillo afuera. Quedan {n}',coverOff:'¡Tapa afuera! Ahora conectá el manifold',
+  coverFirst:'Primero sacá la tapa de válvulas: agarrá el destornillador',drvDone:'La tapa ya está afuera',actUnscrew:'Sacar',drvS:'destornillador',drvL:'DEST',zScrew:'Tornillo de la tapa de válvulas',digital:'MANIFOLD DIGITAL',stC:'1 Tapa',st0:'2 Manifold',st1:'3 Inyectar',st2:'4 Circuito',st3:'5 Luz UV',
+  s0:'Sacá los <b>4 tornillos</b> de la tapa de válvulas con el destornillador y después conectá el <b>manifold digital</b> a las tomas azul y roja.',cdesk:'En la compu: WASD o flechas para caminar, arrastrá con el mouse para mirar, 1 luz UV, 2 K11, 3 manifold, 4 destornillador, Espacio para usar.',doseT:'Dosis K11 2 en 1',doseP:'Ficha del equipo: {btu} Btu/h ({tr} TR). ¿Cuántas jeringas de 10 ml aplicás?',doseN:'Una jeringa de 10 ml rinde para sistemas de hasta 36.000 Btu/h o 3 TR. En equipos más grandes se aplican varias.',
+  doseOk:'Bien: {n} jeringa(s) de 10 ml para {btu} Btu/h',doseBad:'Revisá la ficha: una jeringa rinde hasta 36.000 Btu/h (3 TR)',pickDose:'Elegí cuántas jeringas aplicar',
+  injecting:'Inyectando K11… jeringa {i} de {n}, mantené',swapSyr:'Jeringa {i} de {n} lista. Poné la siguiente y seguí',aimPortN:'Apuntá a la válvula de baja y mantené Inyectar: jeringa {i} de {n}',zPlate:'Ficha del equipo · {btu} Btu/h · {tr} TR',
+  s2:'Elegí <b>K11 2 en 1</b>, mirá la ficha del equipo y elegí cuántas jeringas de 10 ml lleva. Después apuntá a la válvula de baja y mantené <b>Inyectar</b>.',s6:'Una jeringa de 10 ml rinde para sistemas de hasta 36.000 Btu/h (3 TR). En equipos más grandes se aplican varias. Se aplica por la válvula de baja con el conector jeringa CO K11.',eff:'EFICIENCIA',effOff:'APAGADO',effLow:'BAJA',effMid:'MEDIA',effGood:'BUENA',s5:'La aguja de <b>eficiencia</b> muestra cómo anda el equipo: baja mientras pierde y sube cuando se resuelve la fuga.',s0:'Agarrá el <b>manifold</b> y conectalo a las tomas azul y roja para leer los manómetros.',s4:'Cada equipo tiene un <b>interruptor de encendido</b>, y lo que apuntás se ve de cerca en la lupa.',
+  st0:'1 Manifold',st1:'2 Inyectar',st2:'3 Circuito',st3:'4 Luz UV',cdesk:'En la compu: WASD o flechas para caminar, arrastrá con el mouse para mirar, 1 luz UV, 2 K11, 3 manifold, Espacio para usar.',
+  pickMan:'Agarrá el manifold (MAN) y apuntá a la toma azul o roja',aimM:'Apuntá a la toma azul o roja y apretá Conectar',manOk:'Manifold conectado: mirá los manómetros',manFirst:'Primero conectá el manifold',manDone:'El manifold ya está conectado',
+  pickK:'Ahora elegí K11 2 en 1 y apuntá a la válvula de baja (aro naranja)',zoom:'LUPA',low:'BAJA',high:'ALTA',actConnect:'Conectar',actInject:'Inyectar',actScan:'Buscar',actUse:'Usar',actOn:'Encender',actOff:'Apagar',
+  zGas:'Se escapa gas',zQuiet:'Acá ya no se escapa gas',zGlow:'Brilla el trazador UV',zSealed:'Microfuga · sellada desde adentro',zBig:'Fuga grande · repárala aquí',zPort:'Válvula de baja · conector CO K11',zLo:'Baja · manguera azul',zHi:'Alta · manguera roja',zSw:'Seccionador · {s}',on:'encendido',off:'apagado',swOn:'Equipo encendido',swOff:'Equipo apagado'});
+const CFG={sens:1,big:false,sound:true,vib:true,auto:true,arrow:true};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}};
+try{Object.assign(CFG,JSON.parse(store.get('wylco-cfg')||'{}'))}catch(e){}
+const saveCfg=()=>store.set('wylco-cfg',JSON.stringify(CFG));
+function buzz(ms){if(CFG.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+let lang=store.get('wylco-lang')==='es'?'es':(store.get('wylco-lang')==='en'?'en':((navigator.language||'').startsWith('es')?'es':'en'));
+Object.assign(TXT.en,{doseP:'Unit nameplate: {btu} Btu/h ({tr}-ton unit). Which K11 2-in-1 dose does it take?',doseN:'Minimum dose for any system: 10 ml (1 syringe).',doseOil:'Lubricant dilution',s2:'Pick <b>K11 2-in-1</b>, check the unit nameplate and pick the dose from the chart. Then aim at the low-side valve and hold <b>Inject</b>.',
+  doseOk:'Right: {ml} ml, {n} × 10 ml syringe(s)',doseOkOil:'Right: above 8 tons the dose goes by dilution in the lubricant, 60 ml (6 syringes)',doseBad:'Check the chart: up to 3 tons 10 ml, 4 tons 15 ml, 5 tons 20 ml, 8 tons 30 ml. Above 8 tons, by lubricant dilution',pickDose:'Pick the dose from the unit nameplate',
+  s6:'Minimum dose 10 ml. Up to 3 tons (36,000 Btu/h) 10 ml, 4 tons 15 ml, 5 tons 20 ml, 8 tons 30 ml. Above 8 tons, by dilution in the lubricant. It goes in at the low-side valve with the CO K11 syringe connector.'});
+Object.assign(TXT.es,{doseP:'Ficha del equipo: {btu} Btu/h ({tr} TR). ¿Qué dosis de K11 2 en 1 lleva?',doseN:'Dosis mínima para cualquier sistema: 10 ml (1 jeringa).',doseOil:'Dilución en lubricante',s2:'Elegí <b>K11 2 en 1</b>, mirá la ficha del equipo y elegí la dosis según la tabla. Después apuntá a la válvula de baja y mantené <b>Inyectar</b>.',
+  doseOk:'Bien: {ml} ml, {n} jeringa(s) de 10 ml',doseOkOil:'Bien: arriba de 8 TR la dosis va por dilución en el lubricante, 60 ml (6 jeringas)',doseBad:'Revisá la tabla: hasta 3 TR 10 ml, 4 TR 15 ml, 5 TR 20 ml, 8 TR 30 ml. Arriba de 8 TR, por dilución en lubricante',pickDose:'Elegí la dosis según la ficha del equipo',
+  s6:'Dosis mínima 10 ml. Hasta 3 TR (36.000 Btu/h) 10 ml, 4 TR 15 ml, 5 TR 20 ml y 8 TR 30 ml. Arriba de 8 TR, por dilución en el lubricante. Se aplica por la válvula de baja con el conector jeringa CO K11.'});
+Object.assign(TXT.en,{stC:'1 Cover',st0:'2 Manifold',st1:'3 Inject',st2:'4 Circuit',st3:'5 UV light',drvS:'screws',go1:'Start',pick:'Pick a unit',
+  intro:'You are the tech. Eleven refrigeration and AC units are losing refrigerant: find every leak and seal the micro-leaks with K11 TapaFugas 2-in-1.',howT:'How to play',
+  h0t:'Take off the valve cover',h0:'With the screwdriver, hold Unscrew on each of the 4 screws.',h1t:'Connect the manifold',h1:'Grab the digital manifold and aim at the blue or red port.',
+  h2t:'Inject K11',h2:'Check the unit nameplate, pick the dose and hold Inject on the low-side valve (orange ring).',h3t:'Wait for the circuit',h3:'K11 travels through the whole circuit and seals micro-leaks from the inside.',
+  h4t:'Search with UV light',h4:'Turn on the UV light: the tracer glows where it leaks. Aim to tag it. Big leaks need a repair.',doseTT:'K11 2-in-1 dose chart',doseLub:'lubricant',
+  a1:'Anything you aim at shows up close in the zoom window, top right.',a2:'Each unit has an ON/OFF switch and a nameplate with its capacity.',a3:'The efficiency needle drops with leaks and rises when you solve them.'});
+Object.assign(TXT.es,{stC:'1 Tapa',st0:'2 Manifold',st1:'3 Inyectar',st2:'4 Circuito',st3:'5 Luz UV',drvS:'tornillos',go1:'Empezar',pick:'Elegir equipo',
+  intro:'Sos el técnico. Once equipos de refrigeración y aire acondicionado pierden refrigerante: encontrá cada fuga y sellá las microfugas con K11 TapaFugas 2 en 1.',howT:'Cómo se juega',
+  h0t:'Sacá la tapa de válvulas',h0:'Con el destornillador, mantené Sacar en cada uno de los 4 tornillos.',h1t:'Conectá el manifold',h1:'Agarrá el manifold digital y apuntá a la toma azul o roja.',
+  h2t:'Inyectá K11',h2:'Mirá la ficha del equipo, elegí la dosis y mantené Inyectar en la válvula de baja (aro naranja).',h3t:'Esperá el circuito',h3:'K11 recorre todo el circuito y sella las microfugas desde adentro.',
+  h4t:'Buscá con luz UV',h4:'Prendé la linterna UV: el trazador brilla donde hay fuga. Apuntá para marcarla. Las fugas grandes se reparan.',doseTT:'Tabla de dosis K11 2 en 1',doseLub:'lubricante',
+  a1:'Lo que apuntás se ve de cerca en la lupa, arriba a la derecha.',a2:'Cada equipo tiene un interruptor ON/OFF y una ficha con su capacidad.',a3:'La aguja de eficiencia baja con las fugas y sube cuando las resolvés.'});
+Object.assign(TXT.en,{boxGot:'Hidden K11 box found ({n}/3)',combo:'Combo x{n}! +{b}',achU:'Achievement: {a}',achNew:'New achievement',anon:'Tech',yourName:'Your name for the ranking',rankPos:'#{n} on this device',rankB:'Ranking and achievements',rankT:'Ranking',achT:'Achievements',rankNone:'Finish a unit to show up here.',
+  rankTot:'Best scores added up: {p} pts · {s} of {m} stars · {a} of {am} achievements',rankNote:'The ranking and achievements stay on this device only.',starsH:'★ finished · ★ with time bonus · ★ no mistakes',rankBack:'Back to the units',
+  ach_clean:'Flawless',achD_clean:'Finish a unit without losing points',ach_fast:'Beat the clock',achD_fast:'Finish with a time bonus',ach_dose:'Spot-on dose',achD_dose:'Pick the right dose on the first try',ach_boxes:'Collector',achD_boxes:'Find the 3 hidden K11 boxes in one unit',
+  ach_combo:'Combo',achD_combo:'Tag two leaks less than 8 seconds apart',ach_stars3:'Three stars',achD_stars3:'Get 3 stars on a unit',ach_vrf:'VRF master',achD_vrf:'Finish the VRF system with its 5 leaks',ach_all:'Wylco tech',achD_all:'Finish all 11 units',
+  a3:'Each unit hides 3 K11 boxes: walk over them for extra points. Your scores go to the ranking.'});
+Object.assign(TXT.es,{boxGot:'Caja K11 escondida encontrada ({n}/3)',combo:'¡Combo x{n}! +{b}',achU:'Logro: {a}',achNew:'Logro nuevo',anon:'Técnico',yourName:'Tu nombre para el ranking',rankPos:'Puesto {n} en este dispositivo',rankB:'Ranking y logros',rankT:'Ranking',achT:'Logros',rankNone:'Terminá un equipo para aparecer acá.',
+  rankTot:'Récords sumados: {p} pts · {s} de {m} estrellas · {a} de {am} logros',rankNote:'El ranking y los logros quedan guardados solo en este dispositivo.',starsH:'★ terminado · ★ con bonus de tiempo · ★ sin errores',rankBack:'Volver a los equipos',
+  ach_clean:'Sin errores',achD_clean:'Terminá un equipo sin restar puntos',ach_fast:'Contrarreloj',achD_fast:'Terminá con bonus por tiempo',ach_dose:'Dosis justa',achD_dose:'Elegí la dosis bien al primer intento',ach_boxes:'Coleccionista',achD_boxes:'Encontrá las 3 cajas K11 escondidas de un equipo',
+  ach_combo:'Combo',achD_combo:'Marcá dos fugas con menos de 8 segundos entre una y otra',ach_stars3:'Tres estrellas',achD_stars3:'Sacá 3 estrellas en un equipo',ach_vrf:'Maestro VRF',achD_vrf:'Terminá el sistema VRF con sus 5 fugas',ach_all:'Técnico Wylco',achD_all:'Terminá los 11 equipos',
+  a3:'Cada equipo esconde 3 cajas K11: pasá por encima para sumar puntos. Tus puntajes van al ranking.'});
+Object.assign(TXT.en,{quiz:[['How far does one 10 ml syringe of K11 2-in-1 go?','Up to 36,000 Btu/h (3 tons)','Up to 12,000 Btu/h (1 ton)','Up to 96,000 Btu/h (8 tons)'],
+ ['Where does K11 2-in-1 go in?','At the low-side valve, with the CO K11 connector','At the high-side valve','Through the sight glass'],
+ ['What dose does a 5-ton (60,000 Btu/h) unit take?','20 ml','10 ml','60 ml'],
+ ['Above 8 tons, how is the dose worked out?','By dilution in the lubricant','Always a single syringe','It cannot be applied'],
+ ['What is the UV tracer in the 2-in-1 for?','To see the leak under UV light','To cool down faster','To clean the coil'],
+ ['Which leaks does K11 not cover?','Big mechanical leaks: gaskets, valves or cracks','Micro-leaks','Leaks in the coil'],
+ ['What is the minimum dose for any system?','10 ml','5 ml','30 ml'],
+ ['Which connector is used to apply the syringe?','The CO K11 syringe connector with check valve','A plain hose with no valve','None, it goes straight in'],
+ ['What dose does a 4-ton (48,000 Btu/h) unit take?','15 ml','10 ml','30 ml']],pauseB:'Pause',pauseT:'Paused',pResume:'Keep playing',pSet:'Settings',pMenu:'Pick a unit',pNote:'Your game is saved on this device, so you can pick it up later.',resumed:'Picked up where you left off',
+  setT:'Settings',sSens:'Look sensitivity',s_big:'Bigger buttons',s_sound:'Sound',s_vib:'Vibration (Android phones; iPhone does not allow it)',s_auto:'Pick the tool automatically',s_arrow:'Arrow to the next target',sTut:'Play the tutorial again',sDone:'Done',toSet:'Settings',
+  chalB:'11-unit challenge',chalNext:'Challenge: unit {k} of {n}, {eq}',chalQuit:'Leave the challenge',chalSoFar:'Challenge so far: {s} pts in {t}',chalDone:'Challenge complete',chalName:'11-unit challenge',starsW:'Stars',
+  quizT:'Quick question · +50 pts',qOk:'Right! +50 points',qBad:'The right answer was: {a}',certB:'Certificate',certT:'PRACTICE CERTIFICATE',certFor:'Awarded to',certDid:'for completing {w}',certHelp:'Press and hold the image to save it, or use the buttons.',certDl:'Download',certSh:'Share',certBack:'Back',certShare:'I scored {s} points in Wylco Leak Hunt',certSaved:'Certificate saved',
+  goTut:'Start with the tutorial',tutH:'TUTORIAL · STEP {n} OF 5',t_go:'Follow the orange arrow to the unit.',t_cover:'Aim the crosshair at a screw on the SERVICE cover and hold UNSCREW until it comes out. There are 4.',
+  t_man:'Now aim at the blue or red port and tap CONNECT to hang the manifold.',t_plate:'Look at the nameplate under the electrical panel: it shows the unit capacity. Then aim at the orange ring.',t_dose:'Pick the dose in the panel, going by the nameplate.',
+  t_inj:'Aim at the low-side valve (orange ring) and hold INJECT until every syringe is in.',t_circ:'Wait: K11 is going through the whole circuit.',t_uv:'Sweep the unit with the UV light. Where it glows green there is a leak: keep the crosshair on it to tag it.',t_done:'Tutorial done. Try the other units or the 11-unit challenge.',
+  moved:'The {n} leaks moved this time: sweep the whole unit.',doseBad:'That is not the dose. Check the chart in the panel.',doseTable:'Chart: up to 3 tons 10 ml · 4 tons 15 ml · 5 tons 20 ml · 8 tons 30 ml · above 8 tons, lubricant dilution.',
+  injected:'K11 in: it travels the whole circuit',sealedIn:'Micro-leak sealed from inside. UV light!',coverFirst:'First take off the cover with the screwdriver',manOk:'Manifold connected',swapSyr:'Syringe {i} of {n} done: fit the next one',noTracer:'Inject first: the UV tracer comes in the 2-in-1'});
+Object.assign(TXT.es,{quiz:[['¿Cuánto rinde una jeringa de 10 ml de K11 2 en 1?','Hasta 36.000 Btu/h (3 TR)','Hasta 12.000 Btu/h (1 TR)','Hasta 96.000 Btu/h (8 TR)'],
+ ['¿Por dónde se aplica K11 2 en 1?','Por la válvula de baja, con el conector CO K11','Por la válvula de alta','Por el visor de líquido'],
+ ['¿Qué dosis lleva un equipo de 5 TR (60.000 Btu/h)?','20 ml','10 ml','60 ml'],
+ ['Arriba de 8 TR, ¿cómo se calcula la dosis?','Por dilución en el lubricante','Siempre una sola jeringa','No se puede aplicar'],
+ ['¿Para qué sirve el trazador UV del 2 en 1?','Para ver con luz UV dónde está la fuga','Para enfriar más rápido','Para limpiar la serpentina'],
+ ['¿Qué fugas no cubre K11?','Las fugas mecánicas grandes: juntas, válvulas o fisuras','Las microfugas','Las que están en la serpentina'],
+ ['¿Cuál es la dosis mínima para cualquier sistema?','10 ml','5 ml','30 ml'],
+ ['¿Qué conector se usa para aplicar la jeringa?','El conector jeringa CO K11 con válvula antirretorno','Una manguera común sin válvula','Ninguno, va directo'],
+ ['¿Qué dosis lleva un equipo de 4 TR (48.000 Btu/h)?','15 ml','10 ml','30 ml']],pauseB:'Pausa',pauseT:'Pausa',pResume:'Seguir jugando',pSet:'Ajustes',pMenu:'Elegir equipo',pNote:'La partida queda guardada en este dispositivo, así podés seguir otro día.',resumed:'Seguís donde lo dejaste',
+  setT:'Ajustes',sSens:'Sensibilidad de la mirada',s_big:'Botones más grandes',s_sound:'Sonido',s_vib:'Vibración (celulares Android; el iPhone no lo permite)',s_auto:'Elegir la herramienta sola',s_arrow:'Flecha al próximo objetivo',sTut:'Repetir el tutorial',sDone:'Listo',toSet:'Ajustes',
+  chalB:'Desafío 11 equipos',chalNext:'Desafío: equipo {k} de {n}, {eq}',chalQuit:'Abandonar el desafío',chalSoFar:'Desafío hasta ahora: {s} pts en {t}',chalDone:'Desafío completo',chalName:'Desafío 11 equipos',starsW:'Estrellas',
+  quizT:'Pregunta rápida · +50 pts',qOk:'¡Bien! +50 puntos',qBad:'La correcta era: {a}',certB:'Certificado',certT:'CERTIFICADO DE PRÁCTICA',certFor:'Otorgado a',certDid:'por completar {w}',certHelp:'Mantené apretada la imagen para guardarla, o usá los botones.',certDl:'Descargar',certSh:'Compartir',certBack:'Volver',certShare:'Hice {s} puntos en Wylco Leak Hunt',certSaved:'Certificado guardado',
+  goTut:'Empezar con el tutorial',tutH:'TUTORIAL · PASO {n} DE 5',t_go:'Seguí la flecha naranja hasta el equipo.',t_cover:'Apuntá con la mira a un tornillo de la tapa SERVICE y mantené SACAR hasta que salga. Son 4.',
+  t_man:'Ahora apuntá a la toma azul o roja y tocá CONECTAR para colgar el manifold.',t_plate:'Mirá la ficha debajo del tablero eléctrico: ahí está la capacidad del equipo. Después apuntá al aro naranja.',t_dose:'Elegí la dosis en el cartel según la ficha.',
+  t_inj:'Apuntá a la válvula de baja (aro naranja) y mantené INYECTAR hasta poner todas las jeringas.',t_circ:'Esperá: K11 recorre todo el circuito.',t_uv:'Recorré el equipo con la luz UV. Donde brilla verde hay fuga: mantené la mira encima para marcarla.',t_done:'Tutorial terminado. Probá los otros equipos o el desafío de 11.',
+  moved:'Esta vez las {n} fugas cambiaron de lugar: recorré todo el equipo.',doseBad:'Esa no es la dosis. Mirá la tabla en el cartel.',doseTable:'Tabla: hasta 3 TR 10 ml · 4 TR 15 ml · 5 TR 20 ml · 8 TR 30 ml · más de 8 TR, dilución en lubricante.',
+  injected:'K11 adentro: recorre todo el circuito',sealedIn:'Microfuga sellada desde adentro. ¡Luz UV!',coverFirst:'Primero sacá la tapa con el destornillador',manOk:'Manifold conectado',swapSyr:'Jeringa {i} de {n} lista: poné la siguiente',noTracer:'Primero inyectá: el trazador UV viene en el 2 en 1'});
+Object.assign(TXT.en,{zSw:'Electrical panel · {s}',zPumpOn:'Vacuum pump · running',zPumpOff:'Vacuum pump · off',pumpHint:'Vacuum pump: tap Turn on to try it',pumpOnM:'Vacuum pump running',pumpOffM:'Vacuum pump off'});
+Object.assign(TXT.es,{zSw:'Tablero eléctrico · {s}',zPumpOn:'Bomba de vacío · funcionando',zPumpOff:'Bomba de vacío · apagada',pumpHint:'Bomba de vacío: tocá Encender para probarla',pumpOnM:'Bomba de vacío funcionando',pumpOffM:'Bomba de vacío apagada'});
+Object.assign(TXT.en,{stC:'1 Cover',st0:'2 Manifold',stV:'3 Vacuum',st1:'4 Inject',st2:'5 Circuit',st3:'6 UV light',tutH:'TUTORIAL · STEP {n} OF 6',
+  vacConn:'Aim at the vacuum pump next to the unit and tap Connect: the yellow hose goes to the manifold',vacOn:'Tap Turn on to pull vacuum',vacOnAgain:'Vacuum at {p}%: turn the pump back on',vacRun:'Pulling vacuum… {p}%',vacOff:'Vacuum done: turn the pump off',
+  vacHoseM:'Yellow hose connected to the manifold',vacStart:'Pump running: watch the low-side gauge drop',vacReady:'Vacuum reached: turn the pump off',vacPause:'Not there yet: turn the pump back on',vacDoneM:'Vacuum done, hose off. Now K11',vacFirst:'Pull vacuum with the pump first',
+  t_vac1:'Look for the vacuum pump next to the unit (orange arrow). Aim at it and tap CONNECT to hook up the yellow hose.',t_vac2:'Tap TURN ON to start the pump.',t_vac3:'Wait while it pulls vacuum: the low-side gauge on the manifold drops.',t_vac4:'Vacuum reached. Tap TURN OFF: the hose comes off and you move on to K11.',
+  h1t:'Manifold and vacuum',h1:'Hang the digital manifold on the blue or red port, then hook up the vacuum pump and run it until it finishes.'});
+Object.assign(TXT.es,{stC:'1 Tapa',st0:'2 Manifold',stV:'3 Vacío',st1:'4 Inyectar',st2:'5 Circuito',st3:'6 Luz UV',tutH:'TUTORIAL · PASO {n} DE 6',
+  vacConn:'Apuntá a la bomba de vacío al lado del equipo y tocá Conectar: la manguera amarilla va al manifold',vacOn:'Tocá Encender para hacer vacío',vacOnAgain:'Vacío al {p}%: volvé a prender la bomba',vacRun:'Haciendo vacío… {p}%',vacOff:'Vacío listo: apagá la bomba',
+  vacHoseM:'Manguera amarilla conectada al manifold',vacStart:'Bomba andando: mirá cómo baja el reloj de baja',vacReady:'Llegó al vacío: apagá la bomba',vacPause:'Todavía no llegó: volvé a prender la bomba',vacDoneM:'Vacío hecho, manguera afuera. Ahora K11',vacFirst:'Primero hacé vacío con la bomba',
+  t_vac1:'Buscá la bomba de vacío al lado del equipo (flecha naranja). Apuntala y tocá CONECTAR para poner la manguera amarilla.',t_vac2:'Tocá ENCENDER para prender la bomba.',t_vac3:'Esperá mientras hace vacío: el reloj de baja del manifold va bajando.',t_vac4:'Llegó al vacío. Tocá APAGAR: se saca la manguera y pasás a K11.',
+  h1t:'Manifold y vacío',h1:'Colgá el manifold digital en la toma azul o roja, después conectá la bomba de vacío y prendela hasta que termine.'});
+const tr=(k,o)=>{let s=TXT[lang][k]||k;if(o)for(const a in o)s=s.split('{'+a+'}').join(o[a]);return s};
+const plain=s=>s.replace(/<[^>]+>/g,'');
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>{const v=TXT[lang][e.dataset.i];if(v!=null)e.innerHTML=v});
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));['stC','st0','stV','st1','st2','st3'].forEach(id=>setStep(id,tr(id)));if(S.started)stepLabels();
+  BUILDS.forEach(b=>{if(b)b.leaks.forEach(L=>{if(L.label){L.g.remove(L.label);L.label=makeLabel(tr('repair'));L.g.add(L.label)}})});
+  {const sv=saveGet();if(sv)$('go').textContent=tr('resume',{eq:EQ[sv.eq].name[lang]});else if(!store.get('wylco-tut'))$('go').textContent=tr('goTut');else if(resumeEq!=null)$('go').textContent=tr('resume',{eq:EQ[resumeEq].name[lang]})}applyCfg();if($('menu').classList.contains('show'))fillMenu();lastTxt.prompt=null;lastTxt.bAct=null;lastTxt.zoomL=null}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;store.set('wylco-lang',lang);applyLang()}));
+function makeLabel(text){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#D4541A';g.fillRect(0,0,512,96);g.fillStyle='#fff';g.font='700 54px Oswald, Arial Narrow, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,50);
+  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));s.scale.set(.6,.1125,1);s.position.y=.3;return s}
+
+/* ---------- herramientas en mano: linterna UV y jeringa K11 ---------- */
+const vmUV=new THREE.Group(),vmK=new THREE.Group();
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(.016,.02,.14,14),M.black);b.rotation.x=Math.PI/2;vmUV.add(b);
+ const h=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.03,16),M.inner);h.rotation.x=Math.PI/2;h.position.z=-.075;vmUV.add(h);
+ const l=new THREE.Mesh(new THREE.CircleGeometry(.02,16),basic(0xa070ff));l.position.z=-.091;vmUV.add(l);
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(.019,.019,.012,14),M.orange);c.rotation.x=Math.PI/2;c.position.z=.02;vmUV.add(c);}
+{const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.13,16),new THREE.MeshStandardMaterial({color:0xd8e04a,roughness:.25,transparent:true,opacity:.92}));barrel.rotation.x=Math.PI/2;vmK.add(barrel);
+ for(let i=0;i<6;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.0145,.0145,.004,16),basic(0xffffff));r.rotation.x=Math.PI/2;r.position.z=.04-i*.016;vmK.add(r)}
+ const fl=new THREE.Mesh(new THREE.BoxGeometry(.06,.008,.012),M.cream);fl.position.z=.066;vmK.add(fl);
+ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.06,8),M.cream);rod.rotation.x=Math.PI/2;rod.position.z=.095;vmK.add(rod);
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.006,16),M.cream);pad.rotation.x=Math.PI/2;pad.position.z=.126;vmK.add(pad);
+ const tip=new THREE.Mesh(new THREE.CylinderGeometry(.006,.009,.03,10),M.brass);tip.rotation.x=Math.PI/2;tip.position.z=-.08;vmK.add(tip);const hx=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.012,6),M.brass);hx.rotation.x=Math.PI/2;hx.position.z=-.1;vmK.add(hx);const cv=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.01,14),M.black);cv.rotation.x=Math.PI/2;cv.position.z=-.088;vmK.add(cv);}
+const vmD=new THREE.Group();{const hd=new THREE.Mesh(new THREE.CylinderGeometry(.017,.014,.09,20),M.orange);hd.rotation.x=Math.PI/2;hd.position.z=.03;vmD.add(hd);for(let i=0;i<6;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(.004,.004,.07),M.black);const a=i/6*Math.PI*2;r.position.set(Math.cos(a)*.016,Math.sin(a)*.016,.03);vmD.add(r)}
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,.11,12),M.steel);sh.rotation.x=Math.PI/2;sh.position.z=-.07;vmD.add(sh);const tp=new THREE.Mesh(new THREE.BoxGeometry(.009,.0025,.012),M.steel);tp.position.z=-.13;vmD.add(tp)}
+const vmPos=V(.11,-.1,-.25);
+[vmUV,vmK,vmD].forEach(v=>{v.position.copy(vmPos);v.rotation.set(.08,-.12,0);v.visible=false;camera.add(v)});
+const beacon=new THREE.Mesh(new THREE.ConeGeometry(.17,.36,4),basic(0xD4541A));scene.add(beacon);const beaconBase=V(0,0,0);
+
+/* ---------- sonido ---------- */
+let ac=null,hiss=null,hum=null;
+function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
+  const buf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;hiss=ac.createGain();hiss.gain.value=0;src.connect(f).connect(hiss).connect(ac.destination);src.start();
+  const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=55;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;hum=ac.createGain();hum.gain.value=0;o.connect(lp).connect(hum).connect(ac.destination);o.start();
+  {const a=ac.createOscillator(),b=ac.createOscillator(),f=ac.createBiquadFilter();a.type='sawtooth';a.frequency.value=48;b.type='square';b.frequency.value=96;f.type='lowpass';f.frequency.value=420;pumpG=ac.createGain();pumpG.gain.value=0;a.connect(f);b.connect(f);f.connect(pumpG).connect(ac.destination);a.start();b.start()}}
+  if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function beep(f,d=.12,type='sine',v=.14,delay=0){if(!ac||!CFG.sound)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+
+/* ---------- estado ---------- */
+const P={x:0,z:3.2,yaw:0,pitch:-.08,bob:0};
+const S={eq:0,score:0,eqScore:0,t:0,tool:'none',acting:false,edge:false,aimT:0,playing:false,fin:0,started:false,step:0,circ:0,on:true,spin:14,gLo:-20,gHi:-20,eff:0,effT:0,effUp:0,dose:null,syr:0,swap:0,need:1,cover:true,unscrew:false,errs:0,doseTries:0,boxes:0,combo:0,lastMark:-99,newAch:[]};
+EQ.forEach(e=>{if(!e.noK11)e.par+=12});
+const BUILDS=[];let resumeEq=null,targets=[];
+const ray=new THREE.Raycaster(),center=new THREE.Vector2(0,0);
+const bestOf=id=>+(store.get('wylco-best-'+id)||0);
+
+function loadEq(i){BUILDS.forEach(b=>{if(b)b.group.visible=false});
+  if(!BUILDS[i]){BUILD={group:new THREE.Group(),solids:[],cols:[],leaks:[],port:null,rotors:[],anim:[],pipes:[]};scene.add(BUILD.group);BUILD.eq=EQ[i];BUILD.beacon=EQ[i].build();makeCover(COVER_FACE[EQ[i].id]||'+z');makeBoxes(i);extraLeaks();BUILD.pumpSpot=findPumpSpot();BUILD.cols.forEach(c=>{if(c[1]-c[0]<.3&&c[3]-c[2]<.3)return;const sp=new THREE.Mesh(new THREE.PlaneGeometry(c[1]-c[0]+.4,c[3]-c[2]+.4),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false,opacity:.6}));sp.rotation.x=-Math.PI/2;sp.position.set((c[0]+c[1])/2,.006,(c[2]+c[3])/2);BUILD.group.add(sp)});BUILD.group.traverse(o=>{if(o.isMesh&&!o.userData.ns&&!o.material.transparent&&o.material.colorWrite!==false&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true}});BUILDS[i]=BUILD}
+  BUILD=BUILDS[i];BUILD.group.visible=true;S.eq=i;
+  (BUILD.allLeaks||BUILD.leaks).forEach(L=>{L.st='hidden';if(L.label){L.g.remove(L.label);L.label=null}});BUILD.port.done=false;BUILD.port.inj=0;
+  vacHoseOff();if(BUILD.manifold){BUILD.group.remove(BUILD.manifold);BUILD.manifold=null}pumpHome();S.vac=0;S.vacDone=!!EQ[i].noK11;S.vacMsg=false;[BUILD.mlo,BUILD.mhi].forEach(m=>m.ring.visible=true);$('gauges').classList.remove('man');setOn(true,true);S.gLo=S.gHi=-20;S.eff=0;S.dose=null;S.syr=0;S.swap=0;S.need=needSyr(EQ[i]);S.cover=true;resetCover();BUILD.boxes.forEach(o=>{o.taken=false;o.g.visible=true});S.errs=0;S.doseTries=0;S.boxes=0;S.combo=0;S.lastMark=-99;S.newAch=[];BUILD.port.g.visible=!EQ[i].noK11;$('bK').classList.toggle('dis',!!EQ[i].noK11);$('bUV').classList.toggle('dis',!!EQ[i].noK11);BUILD.port.conn.visible=false;
+  P.x=0;P.z=3.2;P.yaw=0;P.pitch=-.08}
+function applyLight(){const on=S.tool==='uv';scene.environment=on?null:ENV;hemi.intensity=on?.22:.55;hemi.color.setHex(on?0x5a46ff:0xd6dcff);hemi.groundColor.setHex(on?0x120a30:0x2a1a10);key.intensity=on?.05:.75;studio.userData.lamps.forEach(([l,i])=>l.intensity=on?i*.12:i);uv.intensity=on?4.2:0;
+  if(on){scene.background.copy(BGUV);scene.fog.color.copy(BGUV)}else{scene.background.setHex(BG);scene.fog.color.setHex(BG)}}
+function setTool(t,quiet){if(S.tool===t){if(quiet)return;t='none'}if(EQ[S.eq].noK11&&(t==='k11'||t==='uv')){if(S.playing)showMsg(tr('noK11Here'),2600);t='none'}S.tool=t;$('bUV').classList.toggle('on',t==='uv');$('bK').classList.toggle('on',t==='k11');$('bM').classList.toggle('on',t==='man');$('bD').classList.toggle('on',t==='drv');
+  vmUV.visible=t==='uv';vmK.visible=t==='k11';vmD.visible=t==='drv';applyLight();if(!quiet)beep(t==='uv'?520:t==='k11'?380:260,.07,'square',.05);
+  if(t==='uv'&&S.playing&&S.step<2)showMsg(tr('noTracer'),2600)}
+function setOn(on,quiet){S.on=on;const w=BUILD.sw;if(w){if(w.set)w.set(on);else{w.lever.rotation.z=on?0:Math.PI;w.led.material.color.set(on?0x5cff6a:0xff4a3a)}}M.light.color.set(on?0xfff6ea:0x3a3c40).convertSRGBToLinear();M.light2.color.set(on?0xdfe8f0:0x2a2c30).convertSRGBToLinear();if(!quiet){showMsg(tr(on?'swOn':'swOff'),1400);beep(on?440:220,.08,'square',.06)}}
+function act(on){if(on&&!S.acting)S.edge=true;S.acting=on;$('bAct').classList.toggle('down',on)}
+
+let msgTimer=0;
+function showMsg(t,ms=2000,kind){const m=$('msg');m.dataset.k=kind||'i';m.textContent=t;m.classList.add('show');clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove('show'),ms)}
+function points(n,t){if(n<0&&S.playing)S.errs++;const b=S.score;S.score=Math.max(0,S.score+n);S.eqScore+=S.score-b;const p=$('pop');p.textContent=(n>0?'+':'')+n;p.classList.toggle('neg',n<0);p.classList.remove('go');void p.offsetWidth;p.classList.add('go');if(t)showMsg(t,2200,n<0?'bad':'ok')}
+const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const hideOv=()=>['start','menu','done','rank','pause','settings','cert'].forEach(id=>$(id).classList.remove('show'));
+function openMenuHide(){$('zoom').classList.remove('show')}
+
+function stepLabels(){const nk=EQ[S.eq].noK11;['stV','st1','st2'].forEach(id=>$(id).style.display=nk?'none':'');setStep('st3',tr(nk?'stMark':'st3'))}
+function setStep(id,t){const i=t.indexOf(' ');$(id).innerHTML=i>0?'<span class="sn">'+t.slice(0,i)+'</span><span class="sl">'+t.slice(i)+'</span>':t}
+function startEq(i,force){audio();loadEq(i);chooseLeaks(force);stepLabels();S.score=0;S.eqScore=0;S.t=0;S.fin=0;S.aimT=0;S.step=0;S.circ=0;S.playing=true;M.copper.emissiveIntensity=0;M.foam.emissiveIntensity=0;S.started=true;resumeEq=null;
+  targets=studio.userData.solids.concat(BUILD.solids,[BUILD.port.hit,BUILD.mlo.hit,BUILD.mhi.hit,BUILD.sw.hit,BUILD.plate.hit,PUMP.hit],BUILD.cover.screws.map(o=>o.hit),BUILD.leaks.map(l=>l.hit));
+  beaconBase.copy(BUILD.beacon);beacon.visible=true;if(S.tool!=='none')setTool(S.tool);
+  hideOv();showMsg(tr('order',{eq:EQ[i].name[lang],hint:S.moved?tr('moved',{n:BUILD.leaks.length}):EQ[i].hint[lang]})+(EQ[i].noK11?' '+tr('noK11Intro'):''),EQ[i].noK11?6500:4200);S.lastFind=0;saveGame()}
+const ACH=['clean','fast','dose','boxes','combo','stars3','vrf','all'];
+const achGet=()=>{try{return JSON.parse(store.get('wylco-ach')||'[]')}catch(e){return[]}};
+function unlock(id){const a=achGet();if(a.includes(id))return;a.push(id);store.set('wylco-ach',JSON.stringify(a));S.newAch.push(id);if(S.playing)showMsg(tr('achU',{a:tr('ach_'+id)}),2600,'star');buzz(80);beep(784,.1,'triangle',.1);beep(1175,.18,'triangle',.1,.1)}
+const rankGet=()=>{try{return JSON.parse(store.get('wylco-rank')||'[]')}catch(e){return[]}};
+const starsOf=id=>+(store.get('wylco-stars-'+id)||0);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const starStr=n=>'<b>'+'★'.repeat(n)+'</b>'+'★'.repeat(3-n);
+let lastEntry=null;
+function fillRank(){const r=rankGet().slice(0,10);$('rankList').innerHTML=r.length?r.map((e,i)=>`<li><i>${i+1}</i><span>${esc(e.n)}<small>${esc(e.eq==='challenge'?tr('chalName'):(EQ.find(q=>q.id===e.eq)||{name:{}}).name[lang]||'')}</small></span><em class="stars">${starStr(e.st||0)}</em><b>${e.s}</b></li>`).join(''):`<li class="none">${tr('rankNone')}</li>`;
+  const a=achGet();$('achList').innerHTML=ACH.map(id=>`<div class="${a.includes(id)?'on':''}"><b>${tr('ach_'+id)}</b><span>${tr('achD_'+id)}</span></div>`).join('');
+  const tot=EQ.reduce((t,e)=>t+bestOf(e.id),0),st=EQ.reduce((t,e)=>t+starsOf(e.id),0);setText('rankTot',tr('rankTot',{p:tot,s:st,m:EQ.length*3,a:a.length,am:ACH.length}))}
+function eqDone(){S.playing=false;act(false);if(hiss)hiss.gain.value=0;beacon.visible=false;
+  const e=EQ[S.eq],bonus=Math.max(0,Math.round((e.par-S.t)*4));S.score+=bonus;S.eqScore+=bonus;
+  let best=bestOf(e.id);if(S.score>best){best=S.score;store.set('wylco-best-'+e.id,best)}
+  $('dT').textContent=tr('done',{eq:e.name[lang]});
+  $('dS').innerHTML=[[fmt(S.t),tr('time')],['+'+bonus,tr('bonus')],[S.score,tr('pts')]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('dTip').textContent=tr('tip')+e.tip[lang];$('dNote').textContent=tr('noteEnd',{b:best});
+  const n=(S.eq+1)%EQ.length;$('next').textContent=tr('next',{eq:EQ[n].name[lang]});
+  const st=1+(S.t<=e.par?1:0)+(S.errs===0?1:0);if(st>starsOf(e.id))store.set('wylco-stars-'+e.id,st);
+  if(S.errs===0)unlock('clean');if(S.t<=e.par)unlock('fast');if(st===3)unlock('stars3');if(e.id==='vrf')unlock('vrf');if(EQ.every(q=>bestOf(q.id)>0))unlock('all');
+  $('dStars').innerHTML=starStr(st);setText('dStarsH',tr('starsH'));
+  $('dAch').innerHTML=S.newAch.map(id=>`<span>${tr('achNew')}: ${tr('ach_'+id)}</span>`).join('');
+  const nm=(store.get('wylco-name')||'').trim()||tr('anon');$('pName').value=store.get('wylco-name')||'';
+  const r=rankGet();lastEntry={n:nm,eq:e.id,s:S.score,st,d:Date.now()};r.push(lastEntry);r.sort((a,b)=>b.s-a.s);const pos=r.indexOf(lastEntry)+1;store.set('wylco-rank',JSON.stringify(r.slice(0,30)));
+  setText('dRank',tr('rankPos',{n:pos}));
+  store.set('wylco-save','');if(S.tut){S.tut=false;store.set('wylco-tut','1');showMsg(tr('t_done'),3000,'star')}
+  $('toMenu').style.display='';lastCert={n:nm,what:e.name[lang],s:S.score,st,max:3};
+  if(S.chal){const c=S.chal;c.score+=S.score;c.time+=S.t;c.stars+=st;c.i++;
+    if(c.i<EQ.length){$('next').textContent=tr('chalNext',{k:c.i+1,n:EQ.length,eq:EQ[c.i].name[lang]});$('toMenu').textContent=tr('chalQuit');$('dNote').textContent=tr('chalSoFar',{s:c.score,t:fmt(c.time)})}
+    else{$('dT').textContent=tr('chalDone');$('dS').innerHTML=[[fmt(c.time),tr('time')],[c.stars+'/'+EQ.length*3,tr('starsW')],[c.score,tr('pts')]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+      $('dStars').innerHTML='';$('dStarsH').textContent='';const rr=rankGet();lastEntry={n:nm,eq:'challenge',s:c.score,st:Math.round(c.stars/EQ.length),d:Date.now()+1};rr.push(lastEntry);rr.sort((a,b)=>b.s-a.s);setText('dRank',tr('rankPos',{n:rr.indexOf(lastEntry)+1}));store.set('wylco-rank',JSON.stringify(rr.slice(0,30)));
+      lastCert={n:nm,what:tr('chalName'),s:c.score,st:c.stars,max:EQ.length*3};$('next').textContent=tr('rankBack');$('toMenu').style.display='none';$('dNote').textContent='';S.chal=null;S.chalEnd=true}}
+  else $('toMenu').textContent=tr('other');
+  fillQuiz();
+  $('done').classList.add('show');beep(523,.15,'triangle',.12);beep(659,.15,'triangle',.12,.12);beep(784,.3,'triangle',.12,.24)}
+let lastCert=null,quizN=+(store.get('wylco-quiz')||0);
+function fillQuiz(){const Q=TXT[lang].quiz;const q=Q[quizN%Q.length];quizN++;store.set('wylco-quiz',quizN);const ord=[0,1,2].sort(()=>Math.random()-.5);
+  setText('qQ',q[0]);$('qR').textContent='';$('qA').innerHTML=ord.map(k=>`<button type="button" data-k="${k}">${esc(q[1+k])}</button>`).join('');
+  $('qA').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if($('qA').dataset.done==='1')return;$('qA').dataset.done='1';const ok=b.dataset.k==='0';b.classList.add(ok?'ok':'bad');
+    $('qA').querySelectorAll('button').forEach(x=>{if(x.dataset.k==='0')x.classList.add('ok');x.disabled=true});
+    if(ok){S.score+=50;if(lastEntry){lastEntry.s+=50;const r=rankGet(),k=r.findIndex(x=>x.d===lastEntry.d);if(k>=0){r[k].s=lastEntry.s;r.sort((a,c)=>c.s-a.s);store.set('wylco-rank',JSON.stringify(r))}}if(lastCert)lastCert.s+=50;if(S.chal)S.chal.score+=50;const cells=$('dS').querySelectorAll('b');if(cells.length)cells[cells.length-1].textContent=+cells[cells.length-1].textContent+50;beep(880,.12,'triangle');buzz(40)}else beep(160,.2,'sawtooth',.06);
+    $('qR').textContent=ok?tr('qOk'):tr('qBad',{a:q[1]})}));$('qA').dataset.done=''}
+function makeCert(){const c=document.createElement('canvas');c.width=1200;c.height=675;const g=c.getContext('2d'),d=lastCert||{n:tr('anon'),what:'',s:0,st:0,max:3};
+  g.fillStyle='#0F1117';g.fillRect(0,0,1200,675);g.strokeStyle='#D4541A';g.lineWidth=10;g.strokeRect(24,24,1152,627);g.fillStyle='#D4541A';g.fillRect(24,24,1152,70);
+  g.fillStyle='#fff';g.font='700 34px Oswald, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(tr('certT'),600,59);
+  g.fillStyle='#F5F0E8';g.font='600 28px Inter, Arial, sans-serif';g.fillText('Wylco Leak Hunt · K11 TapaFugas 2 en 1',600,150);g.fillStyle='#9aa0aa';g.font='500 24px Inter, Arial, sans-serif';g.fillText(tr('certFor'),600,215);
+  g.fillStyle='#F5F0E8';g.font='700 76px Oswald, Arial, sans-serif';g.fillText(String(d.n).slice(0,22),600,295);g.fillStyle='#9aa0aa';g.font='500 26px Inter, Arial, sans-serif';g.fillText(tr('certDid',{w:d.what}),600,370);
+  g.fillStyle='#D4541A';g.font='700 64px Oswald, Arial, sans-serif';g.fillText(d.s+' pts',600,450);g.font='48px Arial, sans-serif';g.fillStyle='#D4541A';const stars=d.max>3?d.st+' / '+d.max+' ★':'★'.repeat(d.st)+'☆'.repeat(3-d.st);g.fillText(stars,600,525);
+  g.fillStyle='#9aa0aa';g.font='500 22px Inter, Arial, sans-serif';g.fillText(new Date().toLocaleDateString(lang==='es'?'es-AR':'en-US',{day:'numeric',month:'long',year:'numeric'})+' · wylcosolutions.com',600,600);
+  const lg=new Image();lg.onload=()=>{g.drawImage(lg,60,120,90,90);g.drawImage(lg,1050,120,90,90);show()};lg.onerror=show;lg.src='img/logo.png';
+  function show(){try{$('certImg').src=c.toDataURL('image/png')}catch(e){}c.toBlob&&c.toBlob(b=>{certBlob=b})}}
+let certBlob=null;
+function saveGame(){try{if(!S.started||!BUILD||S.fin||$('done').classList.contains('show'))return;const L=BUILD.allLeaks||BUILD.leaks;
+  store.set('wylco-save',JSON.stringify({eq:S.eq,t:S.t,score:S.score,eqScore:S.eqScore,step:S.step,cover:S.cover,dose:S.dose,need:S.need,syr:S.syr,inj:BUILD.port.inj,on:S.on,errs:S.errs,doseTries:S.doseTries,vac:S.vac,vacDone:S.vacDone,boxes:BUILD.boxes.map(o=>o.taken),
+    leaks:BUILD.leaks.map(q=>L.indexOf(q)),found:BUILD.leaks.map(q=>q.st==='found'),P:[P.x,P.z,P.yaw,P.pitch],chal:S.chal,tut:S.tut,d:Date.now()}))}catch(e){}}
+const saveGet=()=>{try{const d=JSON.parse(store.get('wylco-save')||'null');return d&&Number.isInteger(d.eq)&&d.eq>=0&&d.eq<EQ.length?d:null}catch(e){return null}};
+function restoreGame(d){S.tut=!!d.tut;S.chal=d.chal||null;startEq(d.eq,d.leaks);Object.assign(S,{t:d.t||0,score:d.score||0,eqScore:d.eqScore||0,errs:d.errs||0,doseTries:d.doseTries||0});
+  [P.x,P.z,P.yaw,P.pitch]=d.P||[0,3.2,0,-.08];if(d.on===false)setOn(false,true);
+  (d.boxes||[]).forEach((t,k)=>{const o=BUILD.boxes[k];if(t&&o){o.taken=true;o.g.visible=false;S.boxes++}});
+  if(!d.cover){const c=BUILD.cover;S.cover=false;c.screws.forEach(o=>{o.out=true;BUILD.group.attach(o.g);const w=c.home.clone().addScaledVector(c.n,.35+Math.random()*.2).add(c.u.clone().multiplyScalar((Math.random()-.5)*.4));o.g.position.set(w.x,.01,w.z);o.g.rotation.set(Math.PI/2,0,Math.random()*3)});c.anim=.999;animCover(.05)}
+  if(d.step>=1&&!d.cover){buildManifold();[BUILD.mlo,BUILD.mhi].forEach(m=>m.ring.visible=false);$('gauges').classList.add('man');S.step=EQ[d.eq].noK11?3:1}
+  if(d.step>=1&&!d.cover&&!EQ[d.eq].noK11){if(d.step===1&&!d.vacDone){S.vac=d.vac||0;placePump()}else S.vacDone=true}
+  if(d.step===1){S.dose=d.dose;if(d.need)S.need=d.need;S.syr=d.syr||0;BUILD.port.inj=0}
+  if(d.step>=2){BUILD.port.done=true;S.dose=d.dose;S.step=d.step;if(d.step===2)S.circ=.6}
+  (d.found||[]).forEach((f,k)=>{const L=BUILD.leaks[k];if(f&&L){L.st='found';if(L.kind==='big'||EQ[d.eq].noK11){L.label=makeLabel(tr('repair'));L.g.add(L.label)}}});
+  showMsg(tr('resumed'),2200,'ok')}
+function openPause(){if(!S.playing)return;S.playing=false;act(false);if(hiss)hiss.gain.value=0;saveGame();hideOv();setText('pInfo',`${EQ[S.eq].name[lang]} · ${fmt(S.t)} · ${S.score} pts`);$('pause').classList.add('show')}
+function resumePlay(){hideOv();S.playing=true;tPrev=performance.now()}
+let setFrom='pause';
+function openSettings(from){setFrom=from;$('sSens').value=CFG.sens;['big','sound','vib','auto','arrow'].forEach(k=>$('s_'+k).checked=!!CFG[k]);setText('sSensV',CFG.sens.toFixed(1)+'×');hideOv();$('settings').classList.add('show')}
+function applyCfg(){document.body.classList.toggle('bigbtn',!!CFG.big);saveCfg()}
+function tutText(dEq){if(dEq>3.6)return[0,tr('t_go')];if(S.cover)return[1,tr('t_cover')];if(S.step===0)return[2,tr('t_man')];if(S.step===1&&!S.vacDone)return[3,!BUILD.vacHose?tr('t_vac1'):!PUMP.on?tr('t_vac2'):S.vac<1?tr('t_vac3'):tr('t_vac4')];if(S.step===1)return[4,S.dose==null?(S.tool==='k11'?tr('t_dose'):tr('t_plate')):tr('t_inj')];if(S.step===2)return[5,tr('t_circ')];return[6,tr('t_uv')]}
+function fillMenu(){$('eqList').innerHTML=EQ.map((e,i)=>{const b=bestOf(e.id);return `<button class="eq" type="button" data-i="${i}"><img src="img/${e.id}.jpg" alt="" loading="lazy" onerror="this.outerHTML='<i class=ph></i>'"><div><h3>${e.name[lang]}</h3><span>${b?tr('best')+' '+b+' pts':'&nbsp;'}</span><em class="stars">${starStr(starsOf(e.id))}</em></div></button>`}).join('')}
+function openMenu(){const was=S.playing;S.playing=false;act(false);if(hiss)hiss.gain.value=0;fillMenu();$('back').style.display=was?'':'none';hideOv();$('menu').classList.add('show')}
+
+/* ---------- controles ---------- */
+const keys={};
+addEventListener('keydown',e=>{if(e.repeat&&(e.code==='Space'||e.code==='KeyE')){e.preventDefault();return}keys[e.code]=true;if(!S.playing)return;
+  if(e.code==='Digit1')setTool('uv');if(e.code==='Digit2')setTool('k11');if(e.code==='Digit3')setTool('man');if(e.code==='Digit4')setTool('drv');if(e.code==='Space'||e.code==='KeyE'){act(true);e.preventDefault()}if(e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'||e.code==='KeyE')act(false)});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;act(false)});
+let look=null;
+canvas.addEventListener('pointerdown',e=>{if(look)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(!look||e.pointerId!==look.id)return;const s=(touch?.0065:.0045)*CFG.sens;P.yaw-=(e.clientX-look.x)*s;P.pitch=clamp(P.pitch-(e.clientY-look.y)*s,-1.35,1.35);look.x=e.clientX;look.y=e.clientY});
+const endLook=e=>{if(look&&e.pointerId===look.id)look=null};canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);
+const joy=$('joy'),knob=$('knob'),jv={x:0,y:0};let J=null;
+function moveJ(e){const r=joy.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}jv.x=dx/R;jv.y=dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`}
+joy.addEventListener('pointerdown',e=>{J=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}moveJ(e);e.preventDefault()});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===J)moveJ(e)});
+const endJ=e=>{if(e.pointerId===J){J=null;jv.x=jv.y=0;knob.style.transform=''}};joy.addEventListener('pointerup',endJ);joy.addEventListener('pointercancel',endJ);
+$('bUV').addEventListener('pointerdown',e=>{e.preventDefault();audio();if(S.playing)setTool('uv')});
+$('bK').addEventListener('pointerdown',e=>{e.preventDefault();audio();if(S.playing)setTool('k11')});
+$('bM').addEventListener('pointerdown',e=>{e.preventDefault();audio();if(S.playing)setTool('man')});
+$('bD').addEventListener('pointerdown',e=>{e.preventDefault();audio();if(S.playing)setTool('drv')});
+const bAct=$('bAct');bAct.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{bAct.setPointerCapture(e.pointerId)}catch(_){}if(S.playing)act(true)});
+['pointerup','pointercancel'].forEach(n=>bAct.addEventListener(n,()=>act(false)));
+['bUV','bK','bM','bD','bAct'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.preventDefault()}));
+$('go').addEventListener('click',()=>{audio();const sv=saveGet();if(sv)restoreGame(sv);else{S.chal=null;S.tut=!store.get('wylco-tut');startEq(resumeEq!=null?resumeEq:0)}});$('pickU').addEventListener('click',()=>{audio();openMenu()});
+$('eqList').addEventListener('click',e=>{const b=e.target.closest('.eq');if(b){S.chal=null;S.tut=false;startEq(+b.dataset.i)}});
+$('back').addEventListener('click',()=>{hideOv();S.playing=true});
+$('bMenu').addEventListener('click',()=>{audio();openPause()});
+$('pResume').addEventListener('click',resumePlay);$('pSet').addEventListener('click',()=>openSettings('pause'));$('pMenu').addEventListener('click',()=>{hideOv();openMenu()});
+$('sDone').addEventListener('click',()=>{hideOv();if(setFrom==='pause')$('pause').classList.add('show');else openMenu()});
+$('sSens').addEventListener('input',()=>{CFG.sens=+$('sSens').value;setText('sSensV',CFG.sens.toFixed(1)+'×');applyCfg()});
+['big','sound','vib','auto','arrow'].forEach(k=>$('s_'+k).addEventListener('change',()=>{CFG[k]=$('s_'+k).checked;applyCfg()}));
+$('sTut').addEventListener('click',()=>{store.set('wylco-tut','');S.chal=null;S.tut=true;store.set('wylco-save','');startEq(0)});
+$('toSet').addEventListener('click',()=>openSettings('menu'));
+$('toChal').addEventListener('click',()=>{audio();S.tut=false;S.chal={i:0,score:0,time:0,stars:0};store.set('wylco-save','');startEq(0)});
+$('goChal').addEventListener('click',()=>{audio();S.tut=false;S.chal={i:0,score:0,time:0,stars:0};store.set('wylco-save','');startEq(0)});
+$('certB').addEventListener('click',()=>{makeCert();hideOv();$('cert').classList.add('show');$('certSh').style.display=navigator.share?'':'none'});
+$('certBack').addEventListener('click',()=>{hideOv();$('done').classList.add('show')});
+let dlNS;try{const cu=window.claude&&window.claude.use;if(cu)window.claude.use('downloads').then(d=>{dlNS=d}).catch(()=>{dlNS=null})}catch(e){}
+$('certDl').addEventListener('click',async()=>{const fn=lang==='es'?'certificado-wylco.png':'wylco-certificate.png';
+  if(dlNS&&certBlob){try{await dlNS.save({filename:fn,data:certBlob});showMsg(tr('certSaved'),2000,'ok')}catch(e){if(e&&e.code==='host_unavailable')showMsg(tr('certHelp'),3000)}return}
+  const a=document.createElement('a');a.href=$('certImg').src;a.download=fn;document.body.appendChild(a);a.click();a.remove()});
+$('certSh').addEventListener('click',async()=>{try{if(certBlob&&navigator.canShare&&navigator.canShare({files:[new File([certBlob],'certificado-wylco.png',{type:'image/png'})]}))await navigator.share({files:[new File([certBlob],'certificado-wylco.png',{type:'image/png'})],title:'Wylco Leak Hunt'});else if(navigator.share)await navigator.share({title:'Wylco Leak Hunt',text:tr('certShare',{s:(lastCert||{}).s||0})})}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(S.playing)openPause()}});
+$('next').addEventListener('click',()=>{if(S.chalEnd){S.chalEnd=false;openMenu()}else if(S.chal)startEq(S.chal.i);else startEq((S.eq+1)%EQ.length)});
+$('toMenu').addEventListener('click',()=>{S.chal=null;openMenu()});
+$('pName').addEventListener('change',()=>{const v=$('pName').value.trim().slice(0,16);store.set('wylco-name',v);if(lastEntry){const r=rankGet();const k=r.findIndex(q=>q.d===lastEntry.d&&q.s===lastEntry.s);lastEntry.n=v||tr('anon');if(k>=0){r[k].n=lastEntry.n;store.set('wylco-rank',JSON.stringify(r))}}});
+$('pName').addEventListener('keydown',ev=>ev.stopPropagation());
+$('toRank').addEventListener('click',()=>{fillRank();hideOv();$('rank').classList.add('show')});$('dRankB').addEventListener('click',()=>{$('pName').dispatchEvent(new Event('change'));fillRank();hideOv();$('rank').classList.add('show')});
+$('rankBack').addEventListener('click',()=>{hideOv();openMenu()});
+
+/* ---------- lógica ---------- */
+function collide(nx,nz){const r=.3;nx=clamp(nx,-6+r,6-r);nz=clamp(nz,-5+r,5-r);
+  for(const c of BUILD.cols.concat(studio.userData.cols||[])){if(nx>c[0]-r&&nx<c[1]+r&&nz>c[2]-r&&nz<c[3]+r){const a=nx-(c[0]-r),b=(c[1]+r)-nx,d=nz-(c[2]-r),f=(c[3]+r)-nz,m=Math.min(a,b,d,f);
+    if(m===a)nx=c[0]-r;else if(m===b)nx=c[1]+r;else if(m===d)nz=c[2]-r;else nz=c[3]+r}}return[nx,nz]}
+let prog=0,aimPump=null,aimLeak=null,aimPort=null,aimM=null,aimSw=null,aimPlate=null,aimScrew=null,aimHit=null;
+function drawLCD(g,w,h,lo,hi,on){g.fillStyle='#0a1114';g.fillRect(0,0,w,h);g.fillStyle='#14232a';g.fillRect(6,6,w-12,h-12);
+  g.fillStyle='#cfe9f2';g.font='700 15px Inter, Arial, sans-serif';g.textBaseline='middle';g.fillText('DIGITAL',14,20);g.fillStyle=on?'#5cff6a':'#ff5a4a';g.beginPath();g.arc(w-22,20,6,0,7);g.fill();
+  g.fillStyle='#8fb3bf';g.fillRect(w-62,14,26,12);g.fillStyle='#14232a';g.fillRect(w-60,16,22,8);g.fillStyle='#5cff6a';g.fillRect(w-59,17,16,6);
+  const bar=(y,lbl,f,col)=>{g.fillStyle='#cfe9f2';g.font='800 18px Inter, Arial, sans-serif';g.fillText(lbl,14,y);const n=20,x0=50,sw=(w-x0-16)/n;for(let i=0;i<n;i++){g.fillStyle=i<Math.round(f*n)?col:'#1f3038';g.fillRect(x0+i*sw,y-9,sw-2,18)}};
+  bar(58,'LO',lo,'#4aa3ff');bar(94,'HI',hi,'#ff5a4a');g.fillStyle='#6f8f99';g.font='600 12px Inter, Arial, sans-serif';g.fillText(on?'ON':'OFF',14,124)}
+const fracLo=()=>clamp(.45+(S.gLo+20)/-75*-.2,0,1),fracHi=()=>clamp(.45+(S.gHi+20)/90*.4,0,1);
+function buildManifold(){const h=BUILD.hang,g=new THREE.Group();g.position.copy(h);g.rotation.y=Math.atan2(camera.position.x-h.x,camera.position.z-h.z);
+  const dk=std(0x1e2127,.45,.25);dk.color.convertSRGBToLinear();const body=new THREE.Mesh(rbox(.3,.2,.055,.022),dk);body.position.y=.05;g.add(body);
+  const strip=new THREE.Mesh(rbox(.3,.03,.058,.01),M.orange);strip.position.y=.145;g.add(strip);
+  const hook=new THREE.Mesh(new THREE.TorusGeometry(.03,.005,8,20,Math.PI*1.4),M.steel);hook.position.y=.2;hook.rotation.z=-.2;g.add(hook);
+  const lc=document.createElement('canvas');lc.width=256;lc.height=140;const lg=lc.getContext('2d');drawLCD(lg,256,140,fracLo(),fracHi(),S.on);const lt=new THREE.CanvasTexture(lc);lt.encoding=THREE.sRGBEncoding;
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.2,.11),new THREE.MeshBasicMaterial({map:lt}));scr.position.set(0,.065,.0285);g.add(scr);
+  const bez=new THREE.Mesh(new THREE.BoxGeometry(.212,.122,.002),M.black);bez.position.set(0,.065,.0275);g.add(bez);
+  [[-.1,M.hoseB],[-.035,M.hoseY],[.035,M.black],[.1,M.hoseR]].forEach(([x,m])=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.03,20),m);k.rotation.x=Math.PI/2;k.position.set(x,-.02,.035);g.add(k)});
+  for(const x of[-.06,0,.06]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.006,12),M.steel);b.rotation.x=Math.PI/2;b.position.set(x,.005,.03);g.add(b)}
+  [[-.16,M.hoseB],[.16,M.hoseR]].forEach(([x,m])=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.03,16),m);k.rotation.z=Math.PI/2;k.position.set(x,-.02,0);g.add(k)});
+  g.userData.lcd={g:lg,t:lt,last:''};
+  BUILD.group.add(g);g.updateMatrixWorld(true);
+  const hose=(lx,to,m,sag)=>{const a=g.localToWorld(V(lx,-.05,0)),b=to.clone(),mid=a.clone().lerp(b,.5);mid.y=Math.min(a.y,b.y)-sag;
+    const c=new THREE.CatmullRomCurve3([a,a.clone().add(V(0,-.12,0)),mid,b.clone().add(V(0,-.06,.06)),b]);const t=new THREE.Mesh(new THREE.TubeGeometry(c,48,.008,6,false),m);t.castShadow=true;g.parent.add(t);return t};
+  const hs=[hose(-.07,BUILD.mlo.pos,M.hoseB,.22),hose(.07,BUILD.mhi.pos,M.hoseR,.18)];const ya=g.localToWorld(V(0,-.03,0));
+  hs.push(hose(0,ya.clone().add(V(.06,-.08,.05)),M.hoseY,.35));
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData.hoses=hs;g.userData.mg=g;BUILD.manifold=g;
+  const grp=new THREE.Group();grp.add(g);hs.forEach(x=>grp.add(x));BUILD.group.add(grp);BUILD.manifold=grp;grp.userData=g.userData}
+function connectManifold(){buzz(40);buildManifold();[BUILD.mlo,BUILD.mhi].forEach(m=>m.ring.visible=false);const nk=EQ[S.eq].noK11;S.step=nk?3:1;if(!nk)placePump();$('gauges').classList.add('man');points(50,tr(nk?'manOkMark':'manOk'));beep(520,.08,'triangle');beep(780,.12,'triangle',.12,.08)}
+function update(dt){pumpTick(dt);S.t+=dt;
+  let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA)s-=1;if(keys.KeyD)s+=1;if(keys.ArrowLeft)P.yaw+=1.9*dt;if(keys.ArrowRight)P.yaw-=1.9*dt;
+  f-=jv.y;s+=jv.x;const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}
+  const sp=2.6*(keys.ShiftLeft||keys.ShiftRight?1.5:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+  [P.x,P.z]=collide(P.x+(-sy*f+cy*s)*sp*dt,P.z+(-cy*f-sy*s)*sp*dt);P.bob+=Math.min(m,1)*dt*9;place(Math.min(m,1));
+  for(const o of BUILD.boxes)if(!o.taken&&Math.hypot(P.x-o.x,P.z-o.z)<.55){o.taken=true;o.g.visible=false;S.boxes++;buzz(30);points(25,tr('boxGot',{n:S.boxes}));beep(988,.07,'triangle');beep(1319,.12,'triangle',.12,.07);if(S.boxes===3)unlock('boxes')}
+  ray.setFromCamera(center,camera);const hits=ray.intersectObjects(targets,false).filter(h=>{const u=h.object.userData;return !(S.cover&&(u.port||u.mport))&&!(u.port&&EQ[S.eq].noK11)&&!(u.screw&&u.screw.out)});aimLeak=aimPort=aimM=aimSw=aimPlate=aimScrew=aimHit=aimPump=null;
+  if(hits.length&&hits[0].distance<3.4){const h=hits[0],u=h.object.userData;if(u.leak)aimLeak=u.leak;if(h.distance<2.8){if(u.port)aimPort=u.port;if(u.mport)aimM=u.mport;if(u.sw)aimSw=u.sw;if(u.plate)aimPlate=u.plate;if(u.pump)aimPump=u.pump;if(u.screw&&!u.screw.out)aimScrew=u.screw}aimHit=aimLeak||aimPort||aimM||aimSw||aimPlate||aimScrew||aimPump}
+  if(S.cover){aimPort=aimM=null;aimHit=aimLeak||aimSw||aimPlate||aimScrew||aimPump}S.unscrew=false;
+  if(!aimHit){const cand=S.cover?BUILD.cover.screws.filter(o=>!o.out).map(o=>['s',o]):S.step===0?[['m',BUILD.mlo],['m',BUILD.mhi]]:vacStep()?[['u',PUMP]]:S.step===1&&!EQ[S.eq].noK11?[['p',BUILD.port]]:S.step===3&&(S.tool==='uv'||EQ[S.eq].noK11)?BUILD.leaks.filter(L=>L.st==='hidden').map(L=>['l',L]):[];
+    const fwd=V(0,0,-1).applyQuaternion(camera.quaternion);let best=null,ba=.085;
+    for(const[k,o]of cand){const v=o.pos.clone().sub(camera.position),d=v.length();if(d>(k==='l'?3.3:2.75))continue;const an=fwd.angleTo(v);if(an>=ba)continue;rayR.set(camera.position,v.normalize());rayR.far=d+.3;
+      const hh=rayR.intersectObjects(targets,false).filter(h=>{const u=h.object.userData;return !(S.cover&&(u.port||u.mport))&&!(u.screw&&u.screw.out)});if(hh.length&&hh[0].object===o.hit){best=[k,o];ba=an}}
+    if(best){const[k,o]=best;if(k==='s')aimScrew=o;else if(k==='m')aimM=o;else if(k==='p')aimPort=o;else if(k==='u')aimPump=o;else aimLeak=o;aimHit=o}}
+  if(aimHit&&aimHit!==S.lastAim)buzz(8);S.lastAim=aimHit;
+  if(CFG.auto&&!S.acting){const w=S.cover&&aimScrew?'drv':!S.cover&&S.step===0&&aimM?'man':S.step===1&&S.vacDone&&aimPort&&!EQ[S.eq].noK11?'k11':null;if(w&&S.tool!==w)setTool(w,true)}
+  const pt=BUILD.port,hidden=BUILD.leaks.filter(l=>l.st==='hidden');prog=0;let injecting=false;
+  if(S.edge&&aimSw){setOn(!S.on);S.edge=false}
+  if(S.edge&&aimPump){pumpAct();S.edge=false}
+  if(S.cover){const c=BUILD.cover;if(S.tool==='drv'&&S.acting&&aimScrew){const o=aimScrew;S.unscrew=true;o.t+=dt;prog=o.t/.55;if(Math.floor(o.t*10)!==Math.floor((o.t-dt)*10))beep(180+o.t*300,.025,'square',.025);
+      if(o.t>=.55){o.out=true;prog=0;buzz(25);const w=new THREE.Vector3();o.g.getWorldPosition(w);BUILD.group.attach(o.g);o.vel=c.n.clone().multiplyScalar(.7).add(V((Math.random()-.5)*.3,.6,(Math.random()-.5)*.3));
+        const left=c.screws.filter(q=>!q.out).length;if(left){points(15,tr('screwOut',{n:left}));beep(990,.05,'triangle')}else{points(15);c.anim=.001;S.cover=false;showMsg(tr('coverOff'),2400);points(40,tr('coverOff'));beep(520,.1,'triangle');beep(780,.14,'triangle',.12,.1)}}}
+    else if(S.edge&&S.tool==='drv')showMsg(tr('aimScrew',{n:c.screws.filter(q=>!q.out).length}));else if(S.edge&&(S.tool==='man'||S.tool==='k11'))showMsg(tr('coverFirst'))}
+  else if(S.step===0){if(S.edge&&S.tool==='man'){if(aimM)connectManifold();else showMsg(tr('aimM'))}else if(S.edge&&S.tool==='k11')showMsg(tr('manFirst'))}
+  else if(S.step===1){
+    if(S.swap>0)S.swap-=dt;
+    if(!S.vacDone){if(S.edge&&S.tool==='k11'&&aimPort)showMsg(tr('vacFirst'),2200,'bad')}
+    else if(S.tool==='k11'&&S.dose==null){if(S.edge)showMsg(tr('pickDose'))}
+    else if(S.tool==='k11'&&S.acting&&aimPort){if(S.swap<=0){injecting=true;pt.conn.visible=true;pt.inj+=dt;prog=pt.inj/1.8;pt.conn.userData.sy.scale.y=1;
+      if(pt.inj>=1.8){S.syr++;buzz(40);if(S.syr<S.need){pt.inj=0;prog=0;S.swap=.8;showMsg(tr('swapSyr',{i:S.syr,n:S.need}),1600);beep(700,.08,'triangle')}
+        else{pt.done=true;S.step=2;S.circ=2.6;prog=0;points(100,tr('injected'));beep(660,.12,'triangle');beep(990,.25,'triangle',.14,.1)}}}}
+    else if(S.edge&&S.tool==='k11'&&!aimPort){points(-10,tr('waste'));beep(160,.22,'sawtooth',.07)}
+    else if(S.edge&&S.tool==='man')showMsg(tr('manDone'))}
+  else{if(S.edge&&S.tool==='k11')showMsg(tr('already'));if(S.edge&&S.tool==='man')showMsg(tr('manDone'))}
+  if(S.edge&&S.tool==='uv')showMsg(S.step<2?tr('noTracer'):tr('lampNo'));
+  if(S.edge&&S.tool==='none')showMsg(tr('none'));
+  if(S.edge&&S.tool==='drv'&&!S.cover)showMsg(tr('drvDone'));
+  S.edge=false;
+  if(S.step===2){S.circ-=dt;const k=.5+.5*Math.sin(S.t*10);M.copper.emissive.setHex(0x9cff2a);M.copper.emissiveIntensity=.35+.35*k;M.foam.emissive.setHex(0x9cff2a);M.foam.emissiveIntensity=.2+.25*k;
+    if(S.circ<=0){S.step=3;S.lastFind=S.t;if(CFG.auto&&S.tool!=='uv')setTimeout(()=>{if(S.playing&&S.step===3&&S.tool!=='uv')setTool('uv',true)},700);M.copper.emissiveIntensity=0;M.foam.emissiveIntensity=0;showMsg(tr('sealedIn'),3200);beep(880,.15,'triangle');beep(1175,.2,'triangle',.14,.1)}}
+  const NK=EQ[S.eq].noK11;
+  if(S.step===3&&(NK?S.acting:S.tool==='uv')&&aimLeak&&aimLeak.st==='hidden'){S.aimT+=dt;prog=S.aimT/.6;if(prog<1&&Math.floor(S.aimT*12)!==Math.floor((S.aimT-dt)*12))beep(900+S.aimT*900,.03,'sine',.04);
+    if(S.aimT>=.6){const L=aimLeak;L.st='found';S.aimT=0;prog=0;buzz(60);S.lastFind=S.t;if(L.kind==='big'||NK){L.label=makeLabel(tr('repair'));L.g.add(L.label);points(L.kind==='big'?150:100,tr(NK?'markedNK':'big'))}else points(100,tr('micro'));if(S.t-S.lastMark<8){S.combo++;const cb=25*S.combo;points(cb);showMsg(tr('combo',{n:S.combo+1,b:cb}),1800);unlock('combo')}else S.combo=0;S.lastMark=S.t;beep(880,.15,'triangle');beep(1320,.2,'triangle',.14,.1)}}
+  else S.aimT=0;
+  if(hiss){let near=0;for(const L of BUILD.leaks)if(EQ[S.eq].noK11||L.kind==='big'||S.step<3)near=Math.max(near,clamp(1-L.pos.distanceTo(camera.position)/3,0,1));hiss.gain.value=CFG.sound?(injecting?.06:0)+near*.03:0}
+  const dEq=Math.hypot(P.x-BUILD.beacon.x,P.z-BUILD.beacon.z),e=EQ[S.eq];let p='';
+  if(S.cover){if(dEq>3.6)p=tr('go',{eq:e.name[lang]});else if(S.tool!=='drv')p=tr('pickDrv');else p=aimScrew?tr('holdScrew'):tr('aimScrew',{n:BUILD.cover.screws.filter(q=>!q.out).length})}
+  else if(S.step===0){if(dEq>3.6)p=tr('go',{eq:e.name[lang]});else if(S.tool!=='man')p=tr('pickMan');else p=tr('aimM')}
+  else if(S.step===1&&!S.vacDone){if(dEq>3.6)p=tr('go',{eq:e.name[lang]});else if(!BUILD.vacHose)p=tr('vacConn');else if(!PUMP.on)p=S.vac>0?tr('vacOnAgain',{p:Math.round(S.vac*100)}):tr('vacOn');else if(S.vac<1)p=tr('vacRun',{p:Math.round(S.vac*100)});else p=tr('vacOff')}
+  else if(S.step===1){if(injecting)p=tr('injecting',{i:S.syr+1,n:S.need});else if(S.tool!=='k11')p=tr('pickK');else if(S.dose==null)p=tr('pickDose');else if(S.swap>0)p=tr('swapSyr',{i:S.syr,n:S.need});else p=S.need>1?tr('aimPortN',{i:S.syr+1,n:S.need}):tr('aimPort')}
+  else if(S.step===2)p=tr('circ');
+  else if(hidden.length&&NK)p=aimLeak&&aimLeak.st==='hidden'?tr('holdMark'):tr('markScan',{n:hidden.length});
+  else if(hidden.length){if(S.tool!=='uv')p=tr('uvOn');else p=aimLeak&&aimLeak.st==='hidden'?tr('glow'):tr('scan',{n:hidden.length})}
+  else p=tr(NK?'allDoneNK':'allDone');
+  if(aimPump&&!S.tut&&!(vacStep()&&PUMP.near))p=tr('pumpHint');
+  if(S.tut){const[k,t]=tutText(dEq);p=t;const h=tr('tutH',{n:Math.max(1,k)});if($('prompt').dataset.h!==h)$('prompt').dataset.h=h;
+    const want=S.cover?(S.tool!=='drv'&&!aimScrew?'bD':'bAct'):S.step===0?(aimM?'bAct':'bM'):S.step===1&&!S.vacDone?(aimPump?'bAct':''):S.step===1?(S.dose==null?'':aimPort?'bAct':'bK'):S.step===3?(S.tool!=='uv'?'bUV':''):'';if(lastTxt.pulse!==want){if(lastTxt.pulse)$(lastTxt.pulse).classList.remove('pulse');if(want)$(want).classList.add('pulse');lastTxt.pulse=want}}
+  else if($('prompt').dataset.h){$('prompt').dataset.h='';if(lastTxt.pulse){$(lastTxt.pulse).classList.remove('pulse');lastTxt.pulse=''}}
+  $('prompt').classList.toggle('tut',!!S.tut);S.saveT=(S.saveT||0)+dt;if(S.saveT>3){S.saveT=0;saveGame()}
+  setText('prompt',p);
+  {let o=null;if(dEq>3.6)o=BUILD.beacon;else{if(S.cover){let bd=1e9;for(const q of BUILD.cover.screws)if(!q.out){const d=q.pos.distanceTo(camera.position);if(d<bd){bd=d;o=q.pos}}}else if(S.step===0)o=BUILD.mlo.pos;else if(vacStep()&&PUMP.near)o=PUMP.pos;else if(S.step===1&&!EQ[S.eq].noK11)o=S.dose==null?BUILD.plate.pos:BUILD.port.pos;
+    else if(S.step===3&&(S.tut||S.t-S.lastFind>25)){let bd=1e9;for(const L of BUILD.leaks)if(L.st==='hidden'){const d=L.pos.distanceTo(camera.position);if(d<bd){bd=d;o=L.pos}}}}S.obj=o}
+  {const sd=S.step===1&&S.vacDone&&S.tool==='k11'&&S.dose==null&&S.playing;if(sd!==doseShown){doseShown=sd;$('dose').classList.toggle('show',sd);if(sd)fillDose()}}
+  $('stC').classList.toggle('now',S.cover);$('stC').classList.toggle('ok',!S.cover);
+  ['st0','st1','st2','st3'].forEach((id,i)=>{const el=$(id);el.classList.toggle('now',!S.cover&&S.step===i&&!(i===1&&!S.vacDone));el.classList.toggle('ok',S.step>i||(i===3&&!hidden.length))});
+  {const el=$('stV');el.classList.toggle('now',!S.cover&&S.step===1&&!S.vacDone);el.classList.toggle('ok',S.step>1||(S.step===1&&S.vacDone))}
+  setText('bAct',aimPump?(vacStep()&&PUMP.near&&!BUILD.vacHose?tr('actConnect'):tr(PUMP.on?'actOff':'actOn')):NK&&S.step===3&&!aimSw?tr('actMark'):aimSw?tr(S.on?'actOff':'actOn'):S.tool==='drv'?tr('actUnscrew'):S.tool==='man'?tr('actConnect'):S.tool==='k11'?tr('actInject'):S.tool==='uv'?tr('actScan'):tr('actUse'));
+  if(S.step===3&&!S.fin&&!hidden.length){S.fin=2.2;showMsg(tr(NK?'allDoneNK':'allDone'),2200);beacon.visible=false}
+  if(S.fin){S.fin-=dt;if(S.fin<=0){S.fin=0;eqDone()}}}
+let doseShown=false;
+function fillDose(){const e=EQ[S.eq];setText('doseT',tr('doseT'));setText('doseP',tr('doseP',{btu:fmtN(e.btu,lang),tr:fmtN(e.btu/12000,lang)}));setText('doseN',tr('doseN'))}
+function chooseDose(v){if(S.step!==1||S.dose!=null)return;S.doseTries++;const d=doseFor(EQ[S.eq]);if(String(v)===d.k){S.dose=d.ml;S.need=d.syr;if(S.doseTries===1)setTimeout(()=>unlock('dose'),900);points(50,tr(d.oil?'doseOkOil':'doseOk',{ml:d.ml,n:d.syr}));beep(660,.1,'triangle');beep(880,.12,'triangle',.12,.08)}else{points(-10);showMsg(tr('doseBad'),2600,'bad');setText('doseN',tr('doseTable'));beep(160,.22,'sawtooth',.07)}}
+document.querySelectorAll('#doseB button').forEach(b=>b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();audio();chooseDose(b.dataset.n)}));
+function place(mv){camera.position.set(P.x,1.65+(S.playing?Math.sin(P.bob)*.022*(mv||0):0),P.z);camera.rotation.set(P.pitch,P.yaw+(S.started?0:Math.sin(tt*.25)*.3),0);camera.updateMatrixWorld()}
+const lastTxt={};function setText(id,t){if(lastTxt[id]!==t){lastTxt[id]=t;$(id).textContent=t}}
+const zc=new THREE.PerspectiveCamera(42,1,.01,20);
+let zRT=null;const zScene=new THREE.Scene(),zOrtho=new THREE.OrthographicCamera(-1,1,1,-1,0,1),zQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({toneMapped:false,depthTest:false,depthWrite:false}));zScene.add(zQuad);
+function arc(r,a0,a1){const p=a=>[(60+Math.sin(a*Math.PI/180)*r).toFixed(1),(62-Math.cos(a*Math.PI/180)*r).toFixed(1)],[x0,y0]=p(a0),[x1,y1]=p(a1);return `M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`}
+$('gEff').innerHTML=`<path d="${arc(48,-90,90)}" fill="none" stroke="#2a2d34" stroke-width="12"/><path d="${arc(48,-90,-27)}" fill="none" stroke="#c4372b" stroke-width="10"/><path d="${arc(48,-27,36)}" fill="none" stroke="#D4541A" stroke-width="10"/><path d="${arc(48,36,90)}" fill="none" stroke="#5cb85c" stroke-width="10"/>`+
+  Array.from({length:11},(_,i)=>{const a=(-90+i*18)*Math.PI/180;return `<line x1="${60+Math.sin(a)*36}" y1="${62-Math.cos(a)*36}" x2="${60+Math.sin(a)*41}" y2="${62-Math.cos(a)*41}" stroke="#F5F0E8" stroke-width="1.6" opacity=".7"/>`}).join('')+
+  `<g class="nd"><line x1="60" y1="66" x2="60" y2="20" stroke="#F5F0E8" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="60" cy="62" r="6" fill="#F5F0E8"/><circle cx="60" cy="62" r="2.5" fill="#D4541A"/>`;
+const ndEff=$('gEff').querySelector('.nd');
+function effTarget(){if(!S.on)return 0;let e=.95;const sc=2/Math.max(2,BUILD.leaks.length);for(const L of BUILD.leaks){if(L.kind==='big')e-=.38*sc;else if(S.step<3||EQ[S.eq].noK11)e-=.27*sc}return e}
+function effWord(e){return !S.on?tr('effOff'):e<.3?tr('effLow'):e<.7?tr('effMid'):tr('effGood')}
+function zoomLabel(){if(aimPump)return tr(PUMP.on?'zPumpOn':'zPumpOff');if(aimScrew)return tr('zScrew');if(aimPlate){const e=EQ[S.eq];return tr('zPlate',{btu:fmtN(e.btu,lang),tr:fmtN(e.btu/12000,lang)})}if(aimSw)return tr('zSw',{s:tr(S.on?'on':'off')});if(aimM)return tr(aimM.kind==='lo'?'zLo':'zHi');if(aimPort)return tr('zPort');const L=aimLeak;if(!L)return '';
+  const nk=EQ[S.eq].noK11;if(L.st==='found')return tr(L.kind==='big'||nk?'zBig':'zSealed');if(!nk&&S.tool==='uv'&&S.step>=2)return tr('zGlow');if(nk)return tr('zGas');return(L.kind==='big'||S.step<3)?tr('zGas'):tr('zQuiet')}
+let tPrev=0,tt=0,gShow=null;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-tPrev)/1000||0);tPrev=now;tt+=dt;
+  if(S.playing)update(dt);else place(0);
+  beacon.position.set(beaconBase.x,beaconBase.y+Math.sin(tt*3)*.08,beaconBase.z);beacon.rotation.set(Math.PI,tt*1.6,0);
+  const uvOn=S.tool==='uv',pt=BUILD.port;
+  S.spin+=((S.on?14:0)-S.spin)*Math.min(1,dt*1.5);BUILD.rotors.forEach(r=>r.rotation.z+=S.spin*dt);if(hum)hum.gain.value=S.playing&&CFG.sound?S.spin/14*.025:0;
+  pt.ring.visible=!pt.done&&S.step>=1;if(pt.conn.visible){pt.conn.userData.sy.scale.y=S.step===1?Math.max(.15,1-pt.inj/1.8):.15;if(S.step>=3)pt.conn.visible=false}pt.ring.lookAt(camera.position);pt.ring.scale.setScalar(1+.15*Math.sin(tt*5)-pt.inj/1.8*.4);
+  [BUILD.mlo,BUILD.mhi].forEach(m=>{if(m.ring.visible){m.ring.lookAt(camera.position);m.ring.scale.setScalar(1+.12*Math.sin(tt*5+(m.kind==='lo'?0:1.5)))}});
+  const dye=S.step>=2&&!EQ[S.eq].noK11;M.oil.emissive.setHex(uvOn&&dye?0x8fe62a:0x000000);M.oil.emissiveIntensity=uvOn&&dye?1.4:0;
+  for(const L of BUILD.leaks){const near=L.pos.distanceTo(camera.position),glow=(uvOn&&dye&&near<5)?1:0,p=.55+.45*Math.sin(tt*6+L.pos.x*3);
+    L.core.material.opacity=glow*.9;L.halo.material.opacity=glow*.28*p;L.halo.scale.setScalar(1+.25*p);L.dye.forEach(m=>m.material.opacity=glow*m.material.userData.k*(.85+.15*p));
+    L.ring.visible=L.st!=='hidden';if(L.ring.visible){L.ring.lookAt(camera.position);L.ring.material.color.setHex(L.kind==='big'?0xD4541A:0x7dc242)}
+    const leaking=EQ[S.eq].noK11||L.kind==='big'||S.step<3,n=L.puffs.length,pw=S.on?1:.6;
+    L.puffs.forEach((q,i)=>{const ph=(tt*(L.kind==='big'?1.3:.9)+i/n)%1;q.position.set(L.dir.x*ph+Math.sin(tt*2+i)*.01,ph*.24,L.dir.z*ph);q.scale.setScalar(.04+ph*.16*(L.kind==='big'?1.4:1));q.material.opacity=leaking?(1-ph)*(uvOn?.15:.55)*pw:0})}
+  const tLo=(S.step===1&&BUILD.vacHose&&!S.vacDone)?-20-300*S.vac:S.on?-95+Math.sin(tt*3.1)*4:-20,tHi=S.on?70+Math.sin(tt*2.3)*3:-20;S.gLo+=(tLo-S.gLo)*Math.min(1,dt*2);S.gHi+=(tHi-S.gHi)*Math.min(1,dt*2);
+  {const fl=fracLo(),fh=fracHi();if(BUILD.manifold){const L=BUILD.manifold.userData.lcd,key=Math.round(fl*20)+'/'+Math.round(fh*20)+'/'+S.on;if(L&&L.last!==key){L.last=key;drawLCD(L.g,256,140,fl,fh,S.on);L.t.needsUpdate=true}}
+   const bl=(fl*100).toFixed(0)+'%',bh=(fh*100).toFixed(0)+'%';if(lastTxt.bl!==bl){lastTxt.bl=bl;$('barLo').style.width=bl}if(lastTxt.bh!==bh){lastTxt.bh=bh;$('barHi').style.width=bh}setText('digS',S.on?'ON':'OFF')}
+  BUILD.anim.forEach(f=>f(dt,S.on));
+  const eT=effTarget();if(eT>S.effT+.05&&S.playing)S.effUp=1.4;S.effT=eT;S.eff+=(eT-S.eff)*Math.min(1,dt*1.2);if(S.effUp>0)S.effUp-=dt;
+  const eShow=clamp(S.eff+(S.on?Math.sin(tt*2.7)*.015+Math.sin(tt*7.3)*.006:0),0,1);ndEff.setAttribute('transform',`rotate(${(-90+eShow*180).toFixed(1)} 60 62)`);
+  setText('effL',tr('eff')+' · '+effWord(S.eff));const eb=$('effBox');if(eb.dataset.z!==(S.effUp>0?'up':'')){eb.dataset.z=S.effUp>0?'up':'';eb.classList.toggle('up',S.effUp>0)}
+  {const sb=Math.round($('steps').getBoundingClientRect().bottom+8)+'px';if(lastTxt.gTop!==sb){lastTxt.gTop=sb;$('gauges').style.top=sb}}
+  if(gShow!==S.playing){gShow=S.playing;$('gauges').classList.toggle('show',gShow)}
+  const sw=Math.sin(P.bob)*.006;vmUV.position.set(vmPos.x+sw,vmPos.y+Math.abs(sw)*.6,vmPos.z);vmK.position.copy(vmUV.position);vmD.position.copy(vmUV.position);if(S.unscrew){vmD.rotation.z+=dt*16;vmD.position.z-=.02}animCover(dt);BUILD.boxes.forEach((o,k)=>{if(o.taken)return;o.g.rotation.y+=dt*1.8;o.g.position.y=.32+Math.sin(tt*2.4+k)*.05});
+  $('cross').classList.toggle('on',S.playing&&!!aimHit);
+  setText('hLvl',S.started?`${EQ[S.eq].name[lang]} · ${S.eq+1}/${EQ.length}`:'Wylco');setText('hTime',fmt(S.t));setText('hScore',S.score+' pts');setText('hBox','K11 '+S.boxes+'/3');
+  $('ring').setAttribute('stroke-dasharray',`${(clamp(prog,0,1)*100.5).toFixed(1)} 101`);
+  const W=innerWidth,H=innerHeight;renderer.setViewport(0,0,W,H);renderer.render(scene,camera);
+  const zEl=$('zoom');
+  if(S.playing&&aimHit){const tg=aimHit.pos,sz=Math.round(Math.min(W,H)*(W<H?.42:.34)),x=W-sz-14,top=Math.max(70,parseInt(lastTxt.gTop)||70);
+    zEl.style.cssText=`left:${x}px;top:${top}px;width:${sz}px;height:${sz}px`;zEl.classList.add('show');setText('zoomL',zoomLabel());
+    const dir=camera.position.clone().sub(tg).normalize(),dist=aimSw?.78:aimPump?.8:.36;zc.position.copy(tg).addScaledVector(dir,dist).add(V(0,.03,0));zc.lookAt(tg);zc.updateMatrixWorld();
+    const px=Math.min(2048,Math.round(sz*renderer.getPixelRatio()*2));
+    if(!zRT||zRT.width!==px){if(zRT)zRT.dispose();zRT=new THREE.WebGLRenderTarget(px,px,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});zRT.texture.encoding=THREE.sRGBEncoding;zQuad.material.map=zRT.texture;zQuad.material.needsUpdate=true}
+    renderer.setRenderTarget(zRT);renderer.render(scene,zc);renderer.setRenderTarget(null);
+    renderer.setScissorTest(true);renderer.setScissor(x,H-top-sz,sz,sz);renderer.setViewport(x,H-top-sz,sz,sz);renderer.render(zScene,zOrtho);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)}
+  else zEl.classList.remove('show');
+  {const a=$('arrow');let show=false;if((CFG.arrow||S.tut)&&S.playing&&S.obj&&!(aimHit&&aimHit.pos===S.obj)){const v=S.obj.clone().project(camera);let x,y,rot;
+     if(v.z<1&&Math.abs(v.x)<.88&&Math.abs(v.y)<.82){x=(v.x+1)/2*W;y=(1-v.y)/2*H-34-Math.abs(Math.sin(tt*5))*10;rot=0}else{let dx=v.x,dy=-v.y;if(v.z>1){dx=-dx;dy=-dy}const an=Math.atan2(dy,dx),rx=W*.42,ry=H*.36;x=W/2+Math.cos(an)*rx;y=H/2+Math.sin(an)*ry;rot=an*180/Math.PI-90}
+     a.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) rotate(${rot.toFixed(0)}deg)`;show=true}
+   if(lastTxt.arr!==show){lastTxt.arr=show;a.classList.toggle('show',show)}}}
+
+/* ---------- arranque y recarga ---------- */
+function boot(d){d=d||{};loadEq(0);beacon.visible=false;
+  if(d.started&&Number.isInteger(d.eq)&&d.eq>=0&&d.eq<EQ.length)resumeEq=d.eq;
+  applyLang();requestAnimationFrame(frame)}
+const hot=window.claude&&window.claude.hot;
+try{hot&&hot.snapshot&&hot.snapshot(()=>({started:S.started,eq:S.eq}))}catch(e){}
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>

@@ -9,34 +9,58 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0F1117;--or:#D4541A;--cr:#F5F0E8;--mu:#9a958c;--card:#171a22;--fd:'Barlow Condensed',sans-serif;--fb:'DM Sans',sans-serif}
+:root{--bg:#0F1117;--or:#D4541A;--cr:#F5F0E8;--mu:#9a958c;--card:#171a22;--line:#232733;--uv:#B8FF1A;--fd:'Barlow Condensed',sans-serif;--fb:'DM Sans',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--cr);font-family:var(--fb);line-height:1.5}
+a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cr)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand img{width:38px;height:38px}
 .brand b{font-family:var(--fd);font-weight:900;font-size:24px;letter-spacing:.14em}
 .lang{display:flex;border:1px solid #2a2e38}
 .lang button{background:none;border:0;color:var(--mu);font-family:var(--fd);font-weight:800;font-size:15px;letter-spacing:.1em;padding:8px 16px;cursor:pointer}
 .lang button.on{background:var(--or);color:#fff}
-h1{font-family:var(--fd);font-weight:900;font-size:clamp(40px,7vw,68px);line-height:.92;text-transform:uppercase;margin-top:34px}
-h1 em{font-style:normal;color:var(--or)}
-.sub{margin-top:12px;color:#d8d3ca;max-width:640px}
-.feat{margin-top:34px;display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:28px;align-items:center}
-.sec{font-family:var(--fd);font-weight:900;font-size:clamp(28px,4.5vw,40px);text-transform:uppercase;margin-top:56px;border-top:1px solid #232733;padding-top:28px}
-.sec em{font-style:normal;color:var(--or)}
-.secsub{margin-top:6px;color:#d8d3ca}
-.grid{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid #232733}
-.card h2{font-family:var(--fd);font-weight:800;font-size:20px;letter-spacing:.06em;text-transform:uppercase;padding:12px 14px 2px}
-.card p{font-size:13px;color:var(--mu);padding:0 14px 14px}
+.kicker{font-family:var(--fd);font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--or);font-size:15px}
+h1{font-family:var(--fd);font-weight:900;font-size:clamp(34px,5.5vw,54px);line-height:.95;text-transform:uppercase;margin-top:30px}
+h1 em,h2 em{font-style:normal;color:var(--or)}
+.sub{margin-top:10px;color:#d8d3ca;max-width:680px}
+nav.jump{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+nav.jump a{font-family:var(--fd);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:14px;text-decoration:none;border:1px solid #2a2e38;padding:7px 12px;color:#d8d3ca}
+nav.jump a:hover{border-color:var(--or);color:var(--cr)}
+.game{margin-top:28px;position:relative;overflow:hidden;border:1px solid var(--or);background:radial-gradient(120% 140% at 85% 0%,rgba(212,84,26,.35),transparent 60%),#12151d}
+.game .in{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;padding:34px}
+.game h2{font-family:var(--fd);font-weight:900;font-size:clamp(44px,7vw,84px);line-height:.88;text-transform:uppercase}
+.game p{margin-top:14px;color:#e4ded4;font-size:17px;max-width:520px}
+.game ul{margin-top:14px;list-style:none;display:flex;gap:8px;flex-wrap:wrap}
+.game li{font-size:13px;border:1px solid #3a3f4c;padding:4px 10px;color:#d8d3ca}
+.play{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:16px 28px;background:var(--or);color:#fff;text-decoration:none;font-family:var(--fd);font-weight:900;letter-spacing:.1em;text-transform:uppercase;font-size:22px}
+.play:hover{filter:brightness(1.1)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;transform:rotate(-3deg)}
+.strip img{width:100%;aspect-ratio:9/16;object-fit:cover;border:1px solid #2a2e38;display:block}
+.strip img:nth-child(even){margin-top:28px}
+.sec{margin-top:64px;border-top:1px solid var(--line);padding-top:30px}
+.sec h2{font-family:var(--fd);font-weight:900;font-size:clamp(30px,4.5vw,44px);text-transform:uppercase;line-height:1}
+.sec .lead{margin-top:8px;color:#d8d3ca;max-width:700px}
+.feat{margin-top:24px;display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;align-items:center}
+.btn{display:inline-block;margin-top:16px;padding:12px 20px;background:var(--or);color:#fff;text-decoration:none;font-family:var(--fd);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 video{display:block;width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
-.feat .txt h2{font-family:var(--fd);font-weight:900;font-size:34px;text-transform:uppercase;line-height:1}
-.feat .txt p{margin-top:10px;color:#d8d3ca}
-.dl{display:inline-block;margin-top:16px;padding:11px 18px;background:var(--or);color:#fff;text-decoration:none;font-family:var(--fd);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-footer{margin-top:50px;color:var(--mu);font-size:13px;border-top:1px solid #232733;padding-top:18px}
-@media(max-width:700px){.feat{grid-template-columns:1fr}}
+.filters{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap}
+.filters button{background:none;border:1px solid #2a2e38;color:#d8d3ca;font-family:var(--fd);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:15px;padding:8px 14px;cursor:pointer}
+.filters button.on{background:var(--cr);color:var(--bg);border-color:var(--cr)}
+.group{margin-top:30px}
+.group h3{font-family:var(--fd);font-weight:800;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--or)}
+.group .gs{color:var(--mu);font-size:14px}
+.grid{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line)}
+.card .meta{padding:10px 12px 12px}
+.card h4{font-family:var(--fd);font-weight:800;font-size:19px;letter-spacing:.05em;text-transform:uppercase}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;margin-top:4px}
+.tag.h{background:#3a1410;color:#ff8a6a}
+.tag.e{background:#1b2a12;color:var(--uv)}
+.card a.dlk{display:block;font-size:12px;color:var(--mu);margin-top:6px}
+footer{margin-top:56px;color:var(--mu);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:820px){.game .in{grid-template-columns:1fr;padding:24px}.strip{order:-1}.feat{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -45,79 +69,132 @@ footer{margin-top:50px;color:var(--mu);font-size:13px;border-top:1px solid #2327
     <a class="brand" href="/"><img src="assets/logo-wylco.png" alt="Wylco"><b>WYLCO</b></a>
     <div class="lang"><button data-l="es">ES</button><button data-l="en">EN</button></div>
   </header>
+
   <h1 data-t="title"></h1>
   <p class="sub" data-t="sub"></p>
-  <section class="feat">
-    <video id="v-gen" controls playsinline preload="metadata"></video>
-    <div class="txt"><h2 data-t="genTitle"></h2><p data-t="genText"></p><a class="dl" id="dl-gen" download data-t="download"></a></div>
+  <nav class="jump"><a href="#juego" data-t="navGame"></a><a href="#recorrido" data-t="navTour"></a><a href="#videos" data-t="navVideos"></a></nav>
+
+  <section class="game" id="juego">
+    <div class="in">
+      <div>
+        <div class="kicker" data-t="gameKicker"></div>
+        <h2>Wylco<br><em>Leak Hunt</em></h2>
+        <p data-t="gameText"></p>
+        <ul id="gameFacts"></ul>
+        <a class="play" href="/juego" data-t="play"></a>
+      </div>
+      <div class="strip">
+        <img src="/juego/img/central-ac.jpg" alt=""><img src="/juego/img/walk-in.jpg" alt=""><img src="/juego/img/rooftop.jpg" alt=""><img src="/juego/img/ice-machine.jpg" alt="">
+      </div>
+    </div>
   </section>
-  <h2 class="sec" data-t="hooksTitle"></h2>
-  <section class="grid" id="grid"></section>
-  <h2 class="sec" data-t="unitsTitle"></h2>
-  <p class="secsub" data-t="unitsSub"></p>
-  <section class="grid" id="grid2"></section>
-  <h2 class="sec" data-t="insideTitle"></h2>
-  <section class="feat">
-    <video id="v-reel" controls playsinline preload="metadata"></video>
-    <div class="txt"><p data-t="insideSub"></p><a class="dl" id="inside" data-t="insideBtn"></a></div>
+
+  <section class="sec" id="recorrido">
+    <div class="kicker" data-t="tourKicker"></div>
+    <h2 data-t="tourTitle"></h2>
+    <p class="lead" data-t="tourText"></p>
+    <div class="feat">
+      <video id="v-reel" controls playsinline preload="metadata"></video>
+      <div>
+        <p class="lead" data-t="tourReel"></p>
+        <a class="btn" id="tourBtn" data-t="tourBtn"></a>
+      </div>
+    </div>
   </section>
-  <h2 class="sec" data-t="gameTitle"></h2>
-  <section class="feat">
-    <a href="/juego"><img src="/juego/img/central-ac.jpg" alt="Wylco Leak Hunt" style="display:block;width:100%;border:1px solid #232733"></a>
-    <div class="txt"><h2>Wylco Leak Hunt</h2><p data-t="gameSub"></p><a class="dl" href="/juego" data-t="gameBtn"></a></div>
+
+  <section class="sec" id="videos">
+    <div class="kicker" data-t="vidKicker"></div>
+    <h2 data-t="vidTitle"></h2>
+    <p class="lead" data-t="vidText"></p>
+    <div class="filters" id="filters"></div>
+    <div id="catalog"></div>
   </section>
+
   <footer>Wylco Solutions LLC · Miami, FL · K11 TapaFugas · K11 TapaFugas 2 en 1</footer>
 </div>
 <script>
-const BASE = 'assets/videos/ganchos/';
-const UNITS = [
-  ['central-ac', 'Central AC', 'Central AC'],
-  ['heat-pump', 'Heat pump', 'Bomba de calor'],
-  ['rooftop', 'Rooftop', 'Rooftop'],
-  ['window-ac', 'Window AC', 'Aire de ventana'],
-  ['reach-in', 'Reach-in cooler', 'Heladera exhibidora'],
-  ['walk-in', 'Walk-in cooler', 'Cámara frigorífica'],
-  ['ice-machine', 'Ice machine', 'Máquina de hielo'],
-  ['transporte', 'Refrigerated transport', 'Transporte refrigerado'],
+const GB = 'assets/videos/ganchos/', EB = 'assets/videos/equipos/';
+const UNITS = {
+  'central-ac': ['Central AC', 'Central AC'], 'heat-pump': ['Heat pump', 'Bomba de calor'], 'window-ac': ['Window AC', 'Aire de ventana'],
+  'rooftop': ['Rooftop', 'Rooftop'], 'reach-in': ['Reach-in cooler', 'Heladera exhibidora'], 'walk-in': ['Walk-in cooler', 'Cámara frigorífica'],
+  'ice-machine': ['Ice machine', 'Máquina de hielo'], 'transporte': ['Refrigerated transport', 'Transporte refrigerado'],
+};
+const GROUPS = [
+  ['res', ['central-ac', 'heat-pump', 'window-ac']],
+  ['com', ['rooftop', 'reach-in', 'walk-in', 'ice-machine']],
+  ['tra', ['transporte']],
 ];
 const T = {
-  es: {title: 'Material marketing <em>Wylco 2027</em>', sub: 'Videos, reels, el recorrido 3D y el juego de K11 TapaFugas y el 2 en 1. Los ganchos muestran el problema y la salida; los videos por equipo muestran cómo actúa K11.',
-       genTitle: 'Gancho general', genText: 'El video que recorre todos los equipos.', download: 'Descargar', unit: 'Video gancho',
-       hooksTitle: 'Ganchos <em>por equipo</em>', unitsTitle: 'Videos <em>por equipo</em>', unitsSub: 'Cómo actúa K11 en cada equipo, paso a paso.', unit2: 'Video del equipo',
-       insideTitle: 'Por dentro <em>del circuito</em>', insideSub: 'Un reel corto con el viaje del producto por el circuito, y el recorrido 3D interactivo para seguirlo vos mismo desde la válvula de baja hasta la microfuga.', insideBtn: 'Abrir el recorrido 3D', insideUrl: '/k11-por-dentro/',
-       gameTitle: 'El <em>juego</em>', gameSub: 'Juego 3D de capacitación: recorrés los equipos, inyectás K11 en la válvula de baja y buscás las fugas con luz UV. En inglés y español.', gameBtn: 'Jugar'},
-  en: {title: 'Wylco marketing <em>material 2027</em>', sub: 'Videos, reels, the 3D tour and the game for K11 TapaFugas and the 2-in-1. The hooks show the problem and the way out; the unit videos show how K11 works.',
-       genTitle: 'General hook', genText: 'The video that covers every unit.', download: 'Download', unit: 'Hook video',
-       hooksTitle: 'Hooks <em>by unit</em>', unitsTitle: 'Videos <em>by unit</em>', unitsSub: 'How K11 works in each unit, step by step.', unit2: 'Unit video',
-       insideTitle: 'Inside <em>the circuit</em>', insideSub: 'A short reel of the product\'s trip through the circuit, and the interactive 3D tour to follow it yourself from the low-side valve to the micro-leak.', insideBtn: 'Open the 3D tour', insideUrl: '/k11-inside/',
-       gameTitle: 'The <em>game</em>', gameSub: '3D training game: walk around the units, inject K11 at the low-side valve and find the leaks with UV light. In English and Spanish.', gameBtn: 'Play'},
+  es: {
+    title: 'Material marketing <em>Wylco 2027</em>', sub: 'Todo el material de K11 TapaFugas y el 2 en 1 en un lugar: el juego, el recorrido 3D y los videos para redes, en español e inglés.',
+    navGame: 'Juego', navTour: 'Recorrido 3D', navVideos: 'Videos',
+    gameKicker: 'Juego 3D de capacitación', gameText: 'Recorrés cada equipo, inyectás K11 en la válvula de baja y buscás las fugas con luz UV. Para técnicos, mostradores y distribuidores.',
+    gameFacts: ['11 equipos', 'Español e inglés', 'Computadora y celular'], play: '▶ Jugar ahora',
+    tourKicker: 'Interactivo', tourTitle: 'Por dentro <em>del circuito</em>', tourText: 'Seguí el producto desde la válvula de baja, por el compresor, el condensador y la válvula de expansión, hasta la microfuga.',
+    tourReel: 'El reel resume el viaje en 30 segundos. El recorrido 3D se maneja a mano: pausás, saltás de tramo y mirás alrededor.', tourBtn: 'Abrir el recorrido 3D', tourUrl: '/k11-por-dentro/',
+    vidKicker: 'Para redes', vidTitle: 'Videos <em>por equipo</em>', vidText: 'Cada equipo tiene dos videos verticales: el gancho, que muestra el problema, y el que explica cómo actúa K11.',
+    fAll: 'Todos', fHook: 'Ganchos', fHow: 'Cómo funciona',
+    tagHook: 'Gancho', tagHow: 'Cómo funciona', dl: 'Descargar',
+    gGen: ['General', 'El gancho que recorre todos los equipos.'], res: ['Residencial', 'Aire central, bomba de calor y aire de ventana.'],
+    com: ['Comercial', 'Rooftop, heladera exhibidora, cámara frigorífica y máquina de hielo.'], tra: ['Transporte', 'Equipos de frío para carga.'],
+    genName: 'Gancho general',
+  },
+  en: {
+    title: 'Wylco marketing <em>material 2027</em>', sub: 'All the K11 TapaFugas and 2-in-1 material in one place: the game, the 3D tour and the social videos, in English and Spanish.',
+    navGame: 'Game', navTour: '3D tour', navVideos: 'Videos',
+    gameKicker: '3D training game', gameText: 'Walk around each unit, inject K11 at the low-side valve and find the leaks with UV light. For technicians, counters and distributors.',
+    gameFacts: ['11 units', 'English and Spanish', 'Desktop and phone'], play: '▶ Play now',
+    tourKicker: 'Interactive', tourTitle: 'Inside <em>the circuit</em>', tourText: 'Follow the product from the low-side valve, through the compressor, condenser and expansion valve, to the micro-leak.',
+    tourReel: 'The reel sums up the trip in 30 seconds. The 3D tour is hands-on: pause, jump between sections and look around.', tourBtn: 'Open the 3D tour', tourUrl: '/k11-inside/',
+    vidKicker: 'For social', vidTitle: 'Videos <em>by unit</em>', vidText: 'Each unit has two vertical videos: the hook, which shows the problem, and the one that explains how K11 works.',
+    fAll: 'All', fHook: 'Hooks', fHow: 'How it works',
+    tagHook: 'Hook', tagHow: 'How it works', dl: 'Download',
+    gGen: ['General', 'The hook that covers every unit.'], res: ['Residential', 'Central AC, heat pump and window AC.'],
+    com: ['Commercial', 'Rooftop, reach-in cooler, walk-in cooler and ice machine.'], tra: ['Transport', 'Refrigeration units for cargo.'],
+    genName: 'General hook',
+  },
 };
+let L = 'es', F = 'all';
+function card(src, poster, name, tag, cls) {
+  return '<div class="card"><video controls playsinline preload="none" poster="' + poster + '" src="' + src + '"></video>' +
+    '<div class="meta"><h4>' + name + '</h4><span class="tag ' + cls + '">' + tag + '</span><a class="dlk" href="' + src + '" download>' + T[L].dl + '</a></div></div>';
+}
+function renderCatalog() {
+  const t = T[L]; let html = '';
+  if (F !== 'how') {
+    const f = 'k11-gancho-terror-' + L;
+    html += '<div class="group"><h3>' + t.gGen[0] + '</h3><div class="gs">' + t.gGen[1] + '</div><div class="grid">' +
+      card(GB + f + '.mp4', GB + 'posters/' + f + '.jpg', t.genName, t.tagHook, 'h') + '</div></div>';
+  }
+  for (const [g, slugs] of GROUPS) {
+    let cards = '';
+    for (const s of slugs) {
+      const name = UNITS[s][L === 'es' ? 1 : 0];
+      if (F !== 'how') { const f = 'k11-gancho-' + s + '-' + L; cards += card(GB + f + '.mp4', GB + 'posters/' + f + '.jpg', name, t.tagHook, 'h'); }
+      if (F !== 'hook') { const f = 'k11-' + s + '-' + L; cards += card(EB + f + '.mp4', EB + 'posters/' + f + '.jpg', name, t.tagHow, 'e'); }
+    }
+    html += '<div class="group"><h3>' + t[g][0] + '</h3><div class="gs">' + t[g][1] + '</div><div class="grid">' + cards + '</div></div>';
+  }
+  document.getElementById('catalog').innerHTML = html;
+  document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b.dataset.f === F));
+}
 function setLang(l) {
+  L = l; const t = T[l];
   document.documentElement.lang = l;
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
-  document.querySelectorAll('[data-t]').forEach(e => e.innerHTML = T[l][e.dataset.t]);
-  document.getElementById('inside').href = T[l].insideUrl;
+  document.querySelectorAll('[data-t]').forEach(e => e.innerHTML = t[e.dataset.t]);
+  document.getElementById('gameFacts').innerHTML = t.gameFacts.map(x => '<li>' + x + '</li>').join('');
+  document.getElementById('tourBtn').href = t.tourUrl;
   const reel = document.getElementById('v-reel');
   reel.src = 'assets/videos/reels/k11-reel-por-dentro-' + l + '.mp4'; reel.poster = 'assets/videos/reels/posters/k11-reel-por-dentro-' + l + '.jpg';
-  const gen = document.getElementById('v-gen');
-  gen.src = BASE + 'k11-gancho-terror-' + l + '.mp4'; gen.poster = BASE + 'posters/k11-gancho-terror-' + l + '.jpg';
-  document.getElementById('dl-gen').href = gen.src;
-  document.getElementById('grid').innerHTML = UNITS.map(([slug, en, es]) => {
-    const f = 'k11-gancho-' + slug + '-' + l;
-    return '<div class="card"><video controls playsinline preload="none" poster="' + BASE + 'posters/' + f + '.jpg" src="' + BASE + f + '.mp4"></video>' +
-      '<h2>' + (l === 'es' ? es : en) + '</h2><p>' + T[l].unit + ' · ' + l.toUpperCase() + '</p></div>';
-  }).join('');
-  const B2 = 'assets/videos/equipos/';
-  document.getElementById('grid2').innerHTML = UNITS.map(([slug, en, es]) => {
-    const f = 'k11-' + slug + '-' + l;
-    return '<div class="card"><video controls playsinline preload="none" poster="' + B2 + 'posters/' + f + '.jpg" src="' + B2 + f + '.mp4"></video>' +
-      '<h2>' + (l === 'es' ? es : en) + '</h2><p>' + T[l].unit2 + ' · ' + l.toUpperCase() + '</p></div>';
-  }).join('');
-  try { history.replaceState(null, '', '?lang=' + l); } catch (e) {}
+  document.getElementById('filters').innerHTML = [['all', t.fAll], ['hook', t.fHook], ['how', t.fHow]]
+    .map(([k, n]) => '<button data-f="' + k + '">' + n + '</button>').join('');
+  document.querySelectorAll('#filters button').forEach(b => b.onclick = () => { F = b.dataset.f; renderCatalog(); });
+  renderCatalog();
+  try { history.replaceState(null, '', '?lang=' + l + location.hash); } catch (e) {}
 }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
-const q = new URLSearchParams(location.search).get('lang');
-setLang(q === 'en' ? 'en' : 'es');
+setLang(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es');
 </script>
 </body>
 </html>
